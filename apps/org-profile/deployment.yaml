@@ -1,0 +1,10 @@
+envs:
+  staging:
+    SELF: https://org-profile-staging.nushinkan2.workers.dev
+  release:
+    SELF: https://org-profile-release.nushinkan2.workers.dev
+connections:
+  bindings: {}
+  urls:
+    SELF: "@repo/org-profile"
+reviewEntry: false

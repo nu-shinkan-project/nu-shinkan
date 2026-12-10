@@ -1,0 +1,10 @@
+envs:
+  staging:
+    SELF: https://org-auth-staging.nushinkan2.workers.dev
+  release:
+    SELF: https://org-auth-release.nushinkan2.workers.dev
+connections:
+  bindings: {}
+  urls:
+    SELF: "@repo/org-auth"
+reviewEntry: false

@@ -1,0 +1,10 @@
+envs:
+  staging:
+    SELF: https://events-staging.nushinkan2.workers.dev
+  release:
+    SELF: https://events-release.nushinkan2.workers.dev
+connections:
+  bindings: {}
+  urls:
+    SELF: "@repo/events"
+reviewEntry: false

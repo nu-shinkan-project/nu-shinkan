@@ -1,0 +1,10 @@
+envs:
+  staging:
+    SELF: https://general-web-ui-staging.nushinkan2.workers.dev
+  release:
+    SELF: https://general-web-ui-release.nushinkan2.workers.dev
+connections:
+  bindings: {}
+  urls:
+    SELF: "@repo/general-web-ui"
+reviewEntry: true

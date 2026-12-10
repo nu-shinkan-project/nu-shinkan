@@ -1,0 +1,10 @@
+envs:
+  staging:
+    SELF: https://org-lifecycle-staging.nushinkan2.workers.dev
+  release:
+    SELF: https://org-lifecycle-release.nushinkan2.workers.dev
+connections:
+  bindings: {}
+  urls:
+    SELF: "@repo/org-lifecycle"
+reviewEntry: false
