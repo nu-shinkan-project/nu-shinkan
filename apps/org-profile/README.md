@@ -46,7 +46,7 @@ cp -r templates/backend-template apps/xxxx
 5. 依存関係を解決します．
 
 ```sh
-cp apps/xxxx
+cd apps/xxxx
 pnpm install
 ```
 
