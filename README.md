@@ -14,9 +14,6 @@ devcontainer作成時に，`docs/`がなければ自動でcloneします．既�
 git clone https://github.com/nu-shinkan-project/docs.git docs
 ```
 
-文書の更新・commit・pushは`docs/`内で行います．メインリポジトリはdocsの参照コミットを管理しません．
-`docs/`はメインの`.gitignore`で追跡対象から除外し，`.ignore`でripgrepの検索対象に戻しています．
-
 ## 開発環境
 
 このリポジトリでは，以下のツールを採用しています．
