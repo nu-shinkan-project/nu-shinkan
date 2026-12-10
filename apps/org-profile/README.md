@@ -1,4 +1,4 @@
-# frontend-templateの利用
+# backend-templateの利用
 
 1. このテンプレートを`apps/`配下にコピーします
 

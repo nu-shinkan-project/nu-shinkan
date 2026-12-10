@@ -4,7 +4,7 @@
 import { describe, it, expect } from "vitest";
 
 describe("example test", () => {
-  it("should executed", () => {
+  it("should be executed", () => {
     expect(true).toBe(true);
   });
 });
