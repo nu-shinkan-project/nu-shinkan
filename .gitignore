@@ -45,3 +45,6 @@ wrangler.deploy.jsonc
 
 # Local workspace
 .agents/handoff/
+
+# Independently managed documentation repository
+/docs/

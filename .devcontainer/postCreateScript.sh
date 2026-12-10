@@ -21,11 +21,16 @@ git config fetch.pruneTags true
 git config fetch.prune true
 
 # ---------------------------
-# Docs Submodule Setup
+# Docs Repository Setup
 # ---------------------------
 
-git submodule sync --recursive
-git submodule update --init --recursive -- docs
+# Preserve existing docs checkouts, including their branch and local changes.
+if [[ ! -e docs ]]; then
+	git clone https://github.com/nu-shinkan-project/docs.git docs
+elif [[ ! -e docs/.git ]]; then
+	echo "docs/ exists but is not a Git checkout. Set up the docs repository at docs/." >&2
+	exit 1
+fi
 
 # ---------------------------
 # dependencies setup
