@@ -48,3 +48,4 @@ wrangler.deploy.jsonc
 
 # Independently managed documentation repository
 /docs/
+poc-*/

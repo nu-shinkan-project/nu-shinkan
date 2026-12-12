@@ -1,2 +1,3 @@
 # Keep the independent docs repository searchable despite .gitignore.
 !/docs/
+!poc-*/
