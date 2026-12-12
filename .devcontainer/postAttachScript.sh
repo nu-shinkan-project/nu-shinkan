@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 色定義
+YELLOW='\033[33m'
+RED='\033[31m'
+BOLD='\033[1m'
+RESET='\033[0m'
+
 # ------------------ #
 # 更新               #
 # ------------------ #
+
+# Update the current docs branch from its upstream on every attach.
+if ! git -C docs pull --ff-only; then
+  printf 'Warning: Failed to update docs; continuing post-attach tasks.\n' \
+    "${BOLD}${RED}" \
+    "${RESET}"
+fi
 
 git fetch --quiet
 
@@ -40,12 +53,6 @@ fi
 # ------------------ #
 # 通知               #
 # ------------------ #
-
-# 色定義
-YELLOW='\033[33m'
-RED='\033[31m'
-BOLD='\033[1m'
-RESET='\033[0m'
 
 # 現在のブランチ
 current_branch="$(git branch --show-current)"
