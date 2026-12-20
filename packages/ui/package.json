@@ -3,9 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./fonts.css": "./src/fonts.css",
+    "./light.css": "./src/light.css",
+    "./dark.css": "./src/dark.css",
     "./*": "./src/*.tsx"
   },
   "scripts": {
+    "tokens": "style-dictionary build --config tokens.config.mjs && style-dictionary build --config tokens.dark.config.mjs",
     "lint": "biome lint . --no-errors-on-unmatched && eslint . --max-warnings 0",
     "generate:component": "turbo gen react-component",
     "check-types": "tsc --noEmit"
@@ -17,9 +21,13 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
     "eslint": "10.9.1",
+    "style-dictionary": "5.1.1",
     "typescript": "7.0.2"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-jp": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   }
