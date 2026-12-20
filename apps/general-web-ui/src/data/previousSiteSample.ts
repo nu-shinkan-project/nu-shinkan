@@ -47,7 +47,7 @@ export async function previousSiteSample(): Promise<Listings | null> {
           name,
           description: desc,
           date: `${month}/${day} (${label})`,
-          time: `${start}–${end || ja.missingEnd}`,
+          time: ja.eventTime({ start, end }),
           place,
         },
       };

@@ -34,6 +34,7 @@ export const ja = {
     total: number;
   }) =>
     `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
-  missingEnd: "終了時刻未掲載",
+  eventTime: ({ start, end }: { start: string; end: string | null }) =>
+    `${start}〜${end ?? ""}`,
   unavailable: "現在、掲載情報を取得できません。",
 };
