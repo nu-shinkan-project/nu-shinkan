@@ -37,6 +37,3 @@ dist-ssr
 # Deployment artifacts
 wrangler.deploy.jsonc
 .env.production
-
-# Privately shared old-site snapshot for local development only
-/src/data/previous-site.sample.json

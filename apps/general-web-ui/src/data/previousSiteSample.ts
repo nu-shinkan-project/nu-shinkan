@@ -16,7 +16,7 @@ type Snapshot = {
 
 // Only this adapter depends on the previous site's export format.
 export async function previousSiteSample(): Promise<Listings | null> {
-  // The privately shared export is optional. A static import would break clean checkouts.
+  // Keep the development fixture optional so the app can run without it.
   const files = import.meta.glob<Snapshot>("./previous-site.sample.json", {
     import: "default",
   });
