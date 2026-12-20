@@ -1,0 +1,62 @@
+.results {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-semantic-space-inline);
+  justify-content: space-between;
+  margin: var(--nu-semantic-space-panel) 0 var(--nu-semantic-space-gutter);
+  flex-wrap: wrap;
+}
+
+.results h2 {
+  font-family: var(--nu-semantic-type-heading-font-family);
+  font-size: var(--nu-semantic-type-heading-font-size);
+  font-weight: var(--nu-semantic-type-heading-font-weight);
+  line-height: var(--nu-semantic-type-heading-line-height);
+  letter-spacing: var(--nu-semantic-type-heading-letter-spacing);
+}
+
+.card h3 {
+  font-family: var(--nu-semantic-type-title-font-family);
+  font-size: var(--nu-semantic-type-title-font-size);
+  font-weight: var(--nu-semantic-type-title-font-weight);
+  line-height: var(--nu-semantic-type-title-line-height);
+  letter-spacing: var(--nu-semantic-type-title-letter-spacing);
+}
+
+.card {
+  display: flex;
+  padding: var(--nu-component-card-padding);
+  background: var(--nu-semantic-color-surface);
+  border-radius: var(--nu-component-card-radius);
+  border: var(--nu-semantic-stroke-thin) solid
+    var(--nu-semantic-color-strong-border);
+  margin-bottom: var(--nu-semantic-space-gutter);
+  align-items: flex-start;
+  gap: var(--nu-semantic-space-panel);
+}
+
+.card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  color: var(--nu-semantic-color-muted);
+  margin: var(--nu-semantic-space-inline) 0;
+}
+
+.card strong {
+  color: var(--nu-semantic-color-accent-text);
+  white-space: nowrap;
+  font-family: var(--nu-semantic-type-title-font-family);
+  font-size: var(--nu-semantic-type-title-font-size);
+  font-weight: var(--nu-semantic-type-title-font-weight);
+  line-height: var(--nu-semantic-type-title-line-height);
+  letter-spacing: var(--nu-semantic-type-title-letter-spacing);
+}
+
+@media (max-width: 680px) {
+  .card {
+    padding: var(--nu-semantic-space-gutter);
+    display: block;
+  }
+}
