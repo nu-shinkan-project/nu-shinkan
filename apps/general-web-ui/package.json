@@ -16,6 +16,7 @@
     "sync:local": "sync-local"
   },
   "dependencies": {
+    "@repo/ui": "workspace:*",
     "@tanstack/react-router": "^1.170.32",
     "@tanstack/react-router-devtools": "^1.167.1",
     "react": "^19.2.8",

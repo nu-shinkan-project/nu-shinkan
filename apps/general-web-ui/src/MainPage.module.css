@@ -1,0 +1,6 @@
+.page {
+  width: min(100% - 32px, 980px);
+  margin: auto;
+  padding: var(--nu-semantic-space-panel) 0 var(--nu-semantic-space-page);
+  overflow-wrap: anywhere;
+}
