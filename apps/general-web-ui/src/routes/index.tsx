@@ -36,19 +36,21 @@ function MainPage() {
 
 function Search({
   mode,
-  listings: { events, groups },
+  listings: { events, organizations },
 }: {
   mode: number;
   listings: Listings;
 }) {
   const [filters, setFilters] = useState(empty);
-  const entries: Entry[] = mode ? groups.map((group) => ({ group })) : events;
+  const entries: Entry[] = mode
+    ? organizations.map((organization) => ({ organization }))
+    : events;
   const results = entries.filter((entry) => matches(entry, filters));
   return (
     <>
       <KeywordSearch
         mode={mode}
-        groups={groups}
+        organizations={organizations}
         filters={filters}
         setFilters={setFilters}
       />

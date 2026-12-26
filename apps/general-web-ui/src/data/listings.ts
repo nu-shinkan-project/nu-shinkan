@@ -1,7 +1,7 @@
-import type { Entry, Group } from "../search";
+import type { Entry, Organization } from "../search";
 
 export type Listings = {
-  groups: Group[];
+  organizations: Organization[];
   events: Entry[];
 };
 

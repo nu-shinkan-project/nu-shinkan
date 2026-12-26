@@ -22,20 +22,20 @@ export function SearchResults({
         </h2>
       </div>
       {!results.length && <p>{ja.empty}</p>}
-      {results.map(({ group, event }) => (
-        <article className={styles.card} key={event?.id ?? group.id}>
+      {results.map(({ organization, event }) => (
+        <article className={styles.card} key={event?.id ?? organization.id}>
           {event && <strong>{event.date}</strong>}
           <div>
-            <h3>{event?.name ?? group.name}</h3>
-            {event && <b>{group.name}</b>}
-            <p>{event?.description ?? group.description}</p>
+            <h3>{event?.name ?? organization.name}</h3>
+            {event && <b>{organization.name}</b>}
+            <p>{event?.description ?? organization.description}</p>
             {event ? (
               <div>
                 <div>{event.time}</div>
                 <div>{event.place}</div>
               </div>
             ) : (
-              group.tags.map((tag) => <span key={tag}># {tag} </span>)
+              organization.tags.map((tag) => <span key={tag}># {tag} </span>)
             )}
           </div>
         </article>

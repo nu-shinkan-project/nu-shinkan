@@ -46,7 +46,7 @@
 2. C02 SearchTabs
 3. C03 SearchPanel
 4. C07 ResultHeading
-5. イベントタブではC08 DayAgenda、組織タブではC15 GroupCardの縦リスト
+5. イベントタブではC08 DayAgenda、組織タブではC15 OrganizationCardの縦リスト
 
 ヒーローから結果見出しまでの領域は、ページとともにスクロールする。画面下部にはC21 SearchReturn、右下にはC20 FloatingNavigationを配置する。
 
@@ -63,14 +63,14 @@
 
 検索結果は選択中のタブに表示する。イベント検索後の選択日はC08で扱う。組織の検索結果が0件の場合は、結果見出しとRESULT-02の案内を表示する。
 
-### P02 GroupDetailPage：組織詳細ページ
+### P02 OrganizationDetailPage：組織詳細ページ
 
 組織の活動内容、公式の連絡先、掲載イベントと参加方法を確認する。
 
 **画面構成（上から順）**
 
 1. メインページへ戻るリンク
-2. C18 GroupProfile
+2. C18 OrganizationProfile
 3. 掲載イベントの見出し、件数、C12 EventViewSwitch
 4. C10 EventListItemのリスト、またはC11 MonthCalendar
 
@@ -97,7 +97,7 @@
 1. メインページへ戻るリンクとページ見出し
 2. イベントの見出し、登録数、C12 EventViewSwitch
 3. C10 EventListItemのリスト、またはC11 MonthCalendar
-4. 組織の見出し、登録数、C15 GroupCardの縦リスト
+4. 組織の見出し、登録数、C15 OrganizationCardの縦リスト
 
 イベントを選ぶと、C13 EventModalにC14 EventDetailsを表示する。画面右下にはC20 FloatingNavigationを配置する。
 
@@ -142,7 +142,7 @@
 
 ### C03 SearchPanel：検索条件の表示と収納
 
-C04 KeywordSearchと、条件領域の展開ボタン、条件クリアボタンを表示する。展開ボタンの下に条件領域を置き、イベントタブではC05 ScheduleFilter、組織タブではC06 GroupFilterを表示する。
+C04 KeywordSearchと、条件領域の展開ボタン、条件クリアボタンを表示する。展開ボタンの下に条件領域を置き、イベントタブではC05 ScheduleFilter、組織タブではC06 OrganizationFilterを表示する。
 
 条件領域は初期状態で閉じる。展開ボタンを押すたびに開閉する。条件クリアを押した場合の初期化はP01に従う。
 
@@ -203,7 +203,7 @@ C04 KeywordSearchと、条件領域の展開ボタン、条件クリアボタン
 
 開始・終了が同値または逆転する入力の検証表示は、別途定める。
 
-### C06 GroupFilter：組織の条件指定
+### C06 OrganizationFilter：組織の条件指定
 
 カテゴリ、活動頻度、年間活動費の上限を指定する。タグはC04 KeywordSearchから選択する。
 
@@ -215,7 +215,7 @@ C04 KeywordSearchと、条件領域の展開ボタン、条件クリアボタン
 
 費用の直接入力を選んだ場合に金額欄を表示する。初期値は10,000円とし、別の候補に切り替えた場合も入力値を保持する。条件クリア（C03）で初期値に戻す。
 
-選択肢はGROUP-FILTER-01に従う。一致判定と未掲載値の扱いはsearch-general-web-ui.mdに従う。
+選択肢はORGANIZATION-FILTER-01に従う。一致判定と未掲載値の扱いはsearch-general-web-ui.mdに従う。
 
 ### C07 ResultHeading：検索結果の見出し
 
@@ -373,14 +373,14 @@ C14 EventDetailsを表示するモーダル。本文、閉じるボタン、背�
 
 項目名と案内はDETAIL-01〜03、日時はEVENT-01に従う。
 
-### C15 GroupCard：組織カード
+### C15 OrganizationCard：組織カード
 
 メインページとお気に入りページの縦リストで、組織の概要を表示する。
 
 **表示内容（上から順）**
 
-1. C17 GroupHeaderImage
-2. C16 GroupIcon、組織名、詳細への矢印
+1. C17 OrganizationHeaderImage
+2. C16 OrganizationIcon、組織名、詳細への矢印
 3. 紹介文
 4. カテゴリ、活動頻度、年間活動費
 5. 掲載イベントの日付リンク
@@ -393,22 +393,22 @@ C19 FavoriteButtonをカード右上に配置する。紹介文は、メイン�
 | イベントの日付 | 組織詳細ページへ進み、そのイベントの詳細モーダルを開く |
 | FavoriteButton | C19に従って登録・解除する |
 
-活動情報が未掲載の場合と、イベントがない場合の文言はGROUP-01に従う。
+活動情報が未掲載の場合と、イベントがない場合の文言はORGANIZATION-01に従う。
 
-### C16 GroupIcon：組織アイコン
+### C16 OrganizationIcon：組織アイコン
 
 組織を識別するアイコン画像（WebP）を1枚表示する。同じ組織には同じ画像を使う。画像が未登録、または表示できない場合は、その組織の頭文字や略称を表示する。
 
-### C17 GroupHeaderImage：組織のヒーロー画像
+### C17 OrganizationHeaderImage：組織のヒーロー画像
 
-組織の活動写真として、最大1枚のヒーロー画像（WebP）を表示する。GroupCardとGroupProfileで同じ画像を使用する。画像が未登録、または表示できない場合は、画像領域に共通の代替画像を表示する。
+組織の活動写真として、最大1枚のヒーロー画像（WebP）を表示する。OrganizationCardとOrganizationProfileで同じ画像を使用する。画像が未登録、または表示できない場合は、画像領域に共通の代替画像を表示する。
 
-### C18 GroupProfile：組織の詳細情報
+### C18 OrganizationProfile：組織の詳細情報
 
 組織詳細ページで、次の順に表示する。
 
-1. C17 GroupHeaderImage
-2. C16 GroupIcon、組織名、カテゴリ、C19 FavoriteButton
+1. C17 OrganizationHeaderImage
+2. C16 OrganizationIcon、組織名、カテゴリ、C19 FavoriteButton
 3. 公式サイト・SNSへのリンク
 4. 紹介文
 5. 活動頻度、活動時間、年間活動費、活動場所

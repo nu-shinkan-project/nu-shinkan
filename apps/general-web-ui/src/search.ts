@@ -1,11 +1,11 @@
-export type Group = {
+export type Organization = {
   id: string;
   name: string;
   description: string;
   tags: string[];
 };
 export type Entry = {
-  group: Group;
+  organization: Organization;
   event?: {
     id: string;
     name: string;
@@ -15,7 +15,11 @@ export type Entry = {
     place: string;
   };
 };
-export type Filters = { keyword: string; tags: string[]; group?: Group };
+export type Filters = {
+  keyword: string;
+  tags: string[];
+  organization?: Organization;
+};
 
 function normalize(value: string) {
   return value
@@ -26,38 +30,50 @@ function normalize(value: string) {
     );
 }
 
-export function matches({ group, event }: Entry, filters: Filters) {
-  if (filters.group && group.id !== filters.group.id) return false;
+export function matches({ organization, event }: Entry, filters: Filters) {
+  if (filters.organization && organization.id !== filters.organization.id)
+    return false;
   if (
     filters.tags.length &&
-    !filters.tags.some((tag) => group.tags.includes(tag))
+    !filters.tags.some((tag) => organization.tags.includes(tag))
   )
     return false;
   const term = normalize(filters.keyword.trim());
   const fields = [
-    group.name,
-    ...group.tags,
-    ...(event ? [event.name, event.description] : [group.description]),
+    organization.name,
+    ...organization.tags,
+    ...(event ? [event.name, event.description] : [organization.description]),
   ];
   return fields.some((field) => normalize(field).includes(term));
 }
 
-export function suggestions(groups: Group[], input: string) {
+export function suggestions(organizations: Organization[], input: string) {
   const term = normalize(input.trim());
   if (!term) return [];
   const contains = (text: string) => normalize(text).includes(term);
-  const tags = [...new Set(groups.flatMap((group) => group.tags))]
+  const tags = [
+    ...new Set(organizations.flatMap((organization) => organization.tags)),
+  ]
     .filter(contains)
     .slice(0, 5);
   return [
     ...tags.map((tag) => ({
       kind: "tag" as const,
       name: tag,
-      count: groups.filter((group) => group.tags.includes(tag)).length,
+      count: organizations.filter((organization) =>
+        organization.tags.includes(tag),
+      ).length,
     })),
-    ...groups
-      .filter((group) => contains(group.name) || group.tags.some(contains))
+    ...organizations
+      .filter(
+        (organization) =>
+          contains(organization.name) || organization.tags.some(contains),
+      )
       .slice(0, 5)
-      .map((group) => ({ kind: "group" as const, name: group.name, group })),
+      .map((organization) => ({
+        kind: "organization" as const,
+        name: organization.name,
+        organization,
+      })),
   ];
 }

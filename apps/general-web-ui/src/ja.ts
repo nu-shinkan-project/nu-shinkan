@@ -13,8 +13,8 @@ export const ja = {
   candidates: "タグと部活・サークルの候補",
   selected: "選択中のタグ・部活・サークル",
   tag: "タグ",
-  group: "部活・サークル",
-  filterGroup: "部活・サークルで絞る",
+  organization: "部活・サークル",
+  filterOrganization: "部活・サークルで絞る",
   empty: "条件に一致する検索結果がありません。",
   noSuggestions:
     "一致するタグ・部活・サークルはありません。Enterでキーワード検索できます。",
@@ -23,7 +23,7 @@ export const ja = {
       ? `${count}件の候補。上下キーで選択できます。`
       : "一致する候補はありません。",
   removeTag: (name: string) => `タグ ${name}を解除`,
-  removeGroup: (name: string) => `部活・サークル ${name}の選択を解除`,
+  removeOrganization: (name: string) => `部活・サークル ${name}の選択を解除`,
   heading: ({
     mode,
     count,

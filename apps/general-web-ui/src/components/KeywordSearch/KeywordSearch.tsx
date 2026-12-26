@@ -1,22 +1,22 @@
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
 import { ja } from "@/ja";
-import { suggestions, type Filters, type Group } from "@/search";
+import { suggestions, type Filters, type Organization } from "@/search";
 export function KeywordSearch({
   mode,
-  groups,
+  organizations,
   filters,
   setFilters,
 }: {
   mode: number;
-  groups: Group[];
+  organizations: Organization[];
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const options = suggestions(groups, input);
+  const options = suggestions(organizations, input);
   const expanded = open && !!input.trim();
   function close() {
     setOpen(false);
@@ -33,7 +33,7 @@ export function KeywordSearch({
       keyword: "",
       ...(item.kind === "tag"
         ? { tags: [...new Set([...filters.tags, item.name])] }
-        : { group: item.group }),
+        : { organization: item.organization }),
     });
     setInput("");
     close();
@@ -103,7 +103,9 @@ export function KeywordSearch({
               {options.map((item, i) => (
                 <div key={item.kind + item.name}>
                   {item.kind !== options[i - 1]?.kind && (
-                    <strong>{item.kind === "tag" ? ja.tag : ja.group}</strong>
+                    <strong>
+                      {item.kind === "tag" ? ja.tag : ja.organization}
+                    </strong>
                   )}
                   <button
                     type="button"
@@ -117,7 +119,9 @@ export function KeywordSearch({
                     {item.kind === "tag" ? "# " : ""}
                     {item.name}
                     <small>
-                      {item.kind === "tag" ? item.count + "件" : ja.filterGroup}
+                      {item.kind === "tag"
+                        ? item.count + "件"
+                        : ja.filterOrganization}
                     </small>
                   </button>
                 </div>
@@ -161,13 +165,13 @@ export function KeywordSearch({
             # {tag} ×
           </button>
         ))}
-        {filters.group && (
+        {filters.organization && (
           <button
             type="button"
-            aria-label={ja.removeGroup(filters.group.name)}
-            onClick={() => setFilters({ ...filters, group: undefined })}
+            aria-label={ja.removeOrganization(filters.organization.name)}
+            onClick={() => setFilters({ ...filters, organization: undefined })}
           >
-            {filters.group.name} ×
+            {filters.organization.name} ×
           </button>
         )}
         <button type="button" className={styles.clear} onClick={clear}>
