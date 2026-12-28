@@ -1,3 +1,5 @@
+import { matchesSchedule, type EventSchedule, type Schedule } from "./schedule";
+
 export type Organization = {
   id: string;
   name: string;
@@ -6,13 +8,10 @@ export type Organization = {
 };
 export type Entry = {
   organization: Organization;
-  event?: {
+  event?: EventSchedule & {
     id: string;
     name: string;
     description: string;
-    date: string;
-    start: string;
-    end: string | null;
     place: string;
   };
 };
@@ -20,6 +19,7 @@ export type Filters = {
   keyword: string;
   tags: string[];
   organization?: Organization;
+  schedule?: Schedule;
 };
 
 function normalize(value: string) {
@@ -38,6 +38,8 @@ export function matches({ organization, event }: Entry, filters: Filters) {
     filters.tags.length &&
     !filters.tags.some((tag) => organization.tags.includes(tag))
   )
+    return false;
+  if (event && filters.schedule && !matchesSchedule(event, filters.schedule))
     return false;
   const term = normalize(filters.keyword.trim());
   const fields = [

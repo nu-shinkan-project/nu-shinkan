@@ -67,3 +67,25 @@ it("counts each organization and limits the two suggestion categories separately
   expect(items[0]).toEqual({ kind: "tag", name: "写真", count: 7 });
   expect(items.filter((i) => i.kind === "organization")).toHaveLength(5);
 });
+
+it("requires the schedule and keyword to match the same event", () => {
+  const entry = {
+    organization: organizations[0],
+    event: {
+      ...events[0].event,
+      date: "2026-03-24",
+      start: "13:00",
+      end: null,
+    },
+  };
+  const schedule = {
+    weekdays: [2],
+    ranges: [{ start: "13:00", end: "14:00" }],
+  };
+  const selected = { ...filters, keyword: "撮影", schedule };
+  expect(matches(entry, selected)).toBe(true);
+  expect(matches(entry, { ...selected, keyword: "音楽" })).toBe(false);
+  expect(
+    matches(entry, { ...selected, schedule: { ...schedule, weekdays: [3] } }),
+  ).toBe(false);
+});
