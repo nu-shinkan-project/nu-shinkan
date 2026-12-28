@@ -1,8 +1,24 @@
 import { expect, it } from "vitest";
 import { matches, suggestions } from "../src/search";
 const organizations = [
-  { id: "1", name: "写真", description: "フィルム", tags: ["写真", "散歩"] },
-  { id: "2", name: "バドミントン", description: "", tags: [] },
+  {
+    id: "1",
+    name: "写真",
+    description: "フィルム",
+    tags: ["写真", "散歩"],
+    category: "文化系",
+    frequency: "週1回",
+    annualCost: 5000,
+  },
+  {
+    id: "2",
+    name: "バドミントン",
+    description: "",
+    tags: [],
+    category: "運動系",
+    frequency: null,
+    annualCost: null,
+  },
 ];
 const events = [
   {
@@ -88,4 +104,51 @@ it("requires the schedule and keyword to match the same event", () => {
   expect(
     matches(entry, { ...selected, schedule: { ...schedule, weekdays: [3] } }),
   ).toBe(false);
+});
+
+it("accepts any selected frequency alongside category, cost and search terms", () => {
+  const entry = { organization: organizations[0] };
+  const selected = {
+    keyword: "フィルム",
+    tags: ["散歩"],
+    category: "文化系",
+    frequencies: ["月1回", "週1回"],
+    maxAnnualCost: 5000,
+  };
+  expect(matches(entry, selected)).toBe(true);
+  expect(matches(entry, { ...selected, category: "運動系" })).toBe(false);
+  expect(matches(entry, { ...selected, frequencies: ["月1回"] })).toBe(false);
+  expect(matches(entry, { ...selected, maxAnnualCost: 4999 })).toBe(false);
+  expect(matches(entry, { ...selected, tags: ["音楽"] })).toBe(false);
+  expect(matches(entry, { ...selected, keyword: "風景" })).toBe(false);
+});
+
+it("distinguishes unpublished values from optional participation and zero cost", () => {
+  const organization = organizations[1];
+  const optional = { ...filters, frequencies: ["任意参加"] };
+  const free = { ...filters, maxAnnualCost: 0 };
+  expect(matches({ organization }, { ...filters, frequencies: [] })).toBe(true);
+  expect(matches({ organization }, optional)).toBe(false);
+  expect(matches({ organization }, free)).toBe(false);
+  expect(
+    matches(
+      { organization: { ...organization, frequency: "任意参加" } },
+      optional,
+    ),
+  ).toBe(true);
+  expect(
+    matches({ organization: { ...organization, annualCost: 0 } }, free),
+  ).toBe(true);
+  expect(matches({ organization: organizations[0] }, free)).toBe(false);
+});
+
+it("ignores organization-only conditions for events", () => {
+  expect(
+    matches(events[0], {
+      ...filters,
+      category: "運動系",
+      frequencies: ["月1回"],
+      maxAnnualCost: 0,
+    }),
+  ).toBe(true);
 });

@@ -1,6 +1,14 @@
 import type { Listings } from "./listings";
 type Snapshot = {
-  organizations: { id: string; name: string; desc: string; tags: string[] }[];
+  organizations: {
+    id: string;
+    name: string;
+    desc: string;
+    tags: string[];
+    cat: string;
+    freq: string | null;
+    fee: number | null;
+  }[];
   events: {
     organizationId: string;
     id: number;
@@ -23,11 +31,14 @@ export async function previousSiteSample(): Promise<Listings | null> {
   if (!load) return null;
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
-    ({ id, name, desc, tags }) => ({
+    ({ id, name, desc, tags, cat, freq, fee }) => ({
       id,
       name,
       description: desc,
       tags,
+      category: cat,
+      frequency: freq,
+      annualCost: fee,
     }),
   );
   const organizationsById = new Map(
