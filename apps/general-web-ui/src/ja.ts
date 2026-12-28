@@ -1,3 +1,8 @@
+const weekday = new Intl.DateTimeFormat("ja-JP", {
+  weekday: "short",
+  timeZone: "Asia/Tokyo",
+});
+
 export const ja = {
   title: ["好きなこと、", "ここにある。"],
   subtitle: "部活・サークルも、新歓イベントも。あなたに合う大学生活を探そう。",
@@ -34,6 +39,11 @@ export const ja = {
     total: number;
   }) =>
     `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
+  eventCardDate: (date: string) => {
+    const [, month, day] = date.split("-").map(Number);
+    const label = weekday.format(new Date(date + "T00:00:00+09:00"));
+    return `${month}/${day} (${label})`;
+  },
   eventTime: ({ start, end }: { start: string; end: string | null }) =>
     `${start}〜${end ?? ""}`,
   unavailable: "現在、掲載情報を取得できません。",

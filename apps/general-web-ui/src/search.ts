@@ -11,7 +11,8 @@ export type Entry = {
     name: string;
     description: string;
     date: string;
-    time: string;
+    start: string;
+    end: string | null;
     place: string;
   };
 };

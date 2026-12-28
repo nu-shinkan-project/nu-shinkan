@@ -1,4 +1,3 @@
-import { ja } from "../ja";
 import type { Listings } from "./listings";
 type Snapshot = {
   organizations: { id: string; name: string; desc: string; tags: string[] }[];
@@ -34,25 +33,20 @@ export async function previousSiteSample(): Promise<Listings | null> {
   const organizationsById = new Map(
     organizations.map((organization) => [organization.id, organization]),
   );
-  const weekday = new Intl.DateTimeFormat("ja-JP", {
-    weekday: "short",
-    timeZone: "Asia/Tokyo",
-  });
   const events = snapshot.events.map(
     ({ organizationId, id, name, desc, date, start, end, place }) => {
       const organization = organizationsById.get(organizationId);
       if (!organization)
         throw new Error("Unknown sample organization: " + organizationId);
-      const [, month, day] = date.split("-").map(Number);
-      const label = weekday.format(new Date(date + "T00:00:00+09:00"));
       return {
         organization,
         event: {
           id: String(id),
           name,
           description: desc,
-          date: `${month}/${day} (${label})`,
-          time: ja.eventTime({ start, end }),
+          date,
+          start,
+          end,
           place,
         },
       };

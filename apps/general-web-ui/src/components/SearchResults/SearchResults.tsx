@@ -1,3 +1,4 @@
+import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
 import type { Entry } from "@/search";
@@ -24,14 +25,29 @@ export function SearchResults({
       {!results.length && <p>{ja.empty}</p>}
       {results.map(({ organization, event }) => (
         <article className={styles.card} key={event?.id ?? organization.id}>
-          {event && <strong>{event.date}</strong>}
+          {event && (
+            <strong>
+              <DateTimeText
+                language={ja}
+                usage="eventCardDate"
+                date={event.date}
+              />
+            </strong>
+          )}
           <div>
             <h3>{event?.name ?? organization.name}</h3>
             {event && <b>{organization.name}</b>}
             <p>{event?.description ?? organization.description}</p>
             {event ? (
               <div>
-                <div>{event.time}</div>
+                <div>
+                  <DateTimeText
+                    language={ja}
+                    usage="eventTime"
+                    start={event.start}
+                    end={event.end}
+                  />
+                </div>
                 <div>{event.place}</div>
               </div>
             ) : (
