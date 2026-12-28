@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ja } from "@/ja";
 import styles from "./FilterPanel.module.css";
 
 export function FilterPanel({
   label,
+  onClear,
   children,
 }: {
   label: string;
+  onClear: () => void;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -33,16 +36,21 @@ export function FilterPanel({
 
   return (
     <div className={styles.filter}>
-      <button
-        ref={trigger}
-        type="button"
-        className={styles.trigger}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-      >
-        {label}
-      </button>
+      <div className={styles.header}>
+        <button
+          ref={trigger}
+          type="button"
+          className={styles.trigger}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          {label}
+        </button>
+        <button type="button" className={styles.clear} onClick={onClear}>
+          {ja.clear}
+        </button>
+      </div>
       <div id={id} ref={panel} hidden={!open} className={styles.panel}>
         {children}
       </div>

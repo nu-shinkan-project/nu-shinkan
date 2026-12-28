@@ -27,14 +27,10 @@
   font-weight: var(--nu-semantic-type-label-font-weight);
 }
 
-.chips button:not(.clear),
+.chips button,
 .popup button:is(:hover, [aria-selected="true"]) {
   background: var(--nu-component-chip-selected-background);
   color: var(--nu-component-chip-selected-foreground);
-}
-
-.clear:hover {
-  text-decoration: underline;
 }
 
 .panel,
@@ -70,8 +66,7 @@
   border-radius: var(--nu-component-input-radius);
 }
 
-.keyword::placeholder,
-.clear {
+.keyword::placeholder {
   color: var(--nu-semantic-color-muted);
 }
 
@@ -97,8 +92,8 @@
   border-radius: var(--nu-semantic-radius-pill);
 }
 
-.clear {
-  margin-left: auto;
+.chips:empty {
+  display: none;
 }
 
 .popup {
@@ -123,7 +118,6 @@
 }
 
 .popup small,
-.clear,
 .popup strong {
   font-family: var(--nu-semantic-type-support-font-family);
   font-size: var(--nu-semantic-type-support-font-size);

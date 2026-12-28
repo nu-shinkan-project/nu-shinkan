@@ -26,11 +26,10 @@ export function KeywordSearch({
     setOpen(false);
     setActive(-1);
   }
-  function clear() {
+  function clearPanel() {
     setResetKey((key) => key + 1);
-    setFilters({ keyword: "", tags: [] });
-    setInput("");
-    close();
+    const { keyword, tags, organization } = filters;
+    setFilters({ keyword, tags, organization });
   }
   function choose(item: (typeof options)[number]) {
     setFilters({
@@ -179,11 +178,9 @@ export function KeywordSearch({
             {filters.organization.name} ×
           </button>
         )}
-        <button type="button" className={styles.clear} onClick={clear}>
-          {ja.clear}
-        </button>
       </div>
       <FilterPanel
+        onClear={clearPanel}
         label={mode === 0 ? ja.schedule.expand : ja.organizationFilter.expand}
       >
         {mode === 0 ? (

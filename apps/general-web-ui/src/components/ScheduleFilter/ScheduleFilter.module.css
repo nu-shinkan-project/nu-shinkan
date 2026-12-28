@@ -15,7 +15,8 @@
 
 .periods + p {
   margin-top: var(--nu-semantic-space-stack);
-  font-size: var(--nu-semantic-type-support-font-size);
+  text-align: right;
+  font-size: var(--nu-semantic-type-label-font-size);
   color: var(--nu-semantic-color-muted);
 }
 
