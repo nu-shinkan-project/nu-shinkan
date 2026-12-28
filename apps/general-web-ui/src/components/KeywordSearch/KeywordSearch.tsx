@@ -1,3 +1,5 @@
+import { FilterPanel } from "@/components/FilterPanel/FilterPanel";
+import { OrganizationFilter } from "@/components/OrganizationFilter/OrganizationFilter";
 import { ScheduleFilter } from "@/components/ScheduleFilter/ScheduleFilter";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
@@ -14,6 +16,7 @@ export function KeywordSearch({
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
+  const [resetKey, setResetKey] = useState(0);
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -24,6 +27,7 @@ export function KeywordSearch({
     setActive(-1);
   }
   function clear() {
+    setResetKey((key) => key + 1);
     setFilters({ keyword: "", tags: [] });
     setInput("");
     close();
@@ -179,12 +183,22 @@ export function KeywordSearch({
           {ja.clear}
         </button>
       </div>
-      {mode === 0 && (
-        <ScheduleFilter
-          schedule={filters.schedule}
-          onChange={(schedule) => setFilters({ ...filters, schedule })}
-        />
-      )}
+      <FilterPanel
+        label={mode === 0 ? ja.schedule.expand : ja.organizationFilter.expand}
+      >
+        {mode === 0 ? (
+          <ScheduleFilter
+            schedule={filters.schedule}
+            onChange={(schedule) => setFilters({ ...filters, schedule })}
+          />
+        ) : (
+          <OrganizationFilter
+            key={resetKey}
+            filters={filters}
+            onChange={setFilters}
+          />
+        )}
+      </FilterPanel>
     </form>
   );
 }

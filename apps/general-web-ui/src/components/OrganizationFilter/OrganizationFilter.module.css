@@ -1,0 +1,48 @@
+.fields {
+  display: grid;
+  gap: var(--nu-semantic-space-gutter);
+  padding: var(--nu-semantic-space-inline);
+}
+
+.fields select,
+.fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--nu-semantic-space-stack);
+  font: inherit;
+  color: inherit;
+  background: var(--nu-component-input-background);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-component-input-border);
+  border-radius: var(--nu-component-input-radius);
+}
+
+.fields select,
+.choices {
+  margin-top: var(--nu-semantic-space-inline);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nu-semantic-space-inline);
+}
+
+.amount {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--nu-semantic-space-inline);
+}
+
+@media (min-width: 480px) {
+  .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 800px) {
+  .choices {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

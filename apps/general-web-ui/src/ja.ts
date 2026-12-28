@@ -28,6 +28,28 @@ export const ja = {
     guidance:
       "終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
   },
+  organizationFilter: {
+    expand: "条件から検索する",
+    category: "カテゴリ",
+    all: "全て",
+    categories: ["文化系", "運動系", "その他"],
+    frequency: "活動頻度（複数選択可）",
+    frequencies: [
+      "週4回以上",
+      "週2〜3回",
+      "週1回",
+      "月1回",
+      "月1回以下",
+      "任意参加",
+    ],
+    cost: "1年間の活動費（目安）",
+    unlimited: "指定しない",
+    free: "無料",
+    limit: (amount: number) => `${amount.toLocaleString("ja-JP")}円以下`,
+    custom: "金額を入力",
+    annual: "年間",
+    yenLimit: "円以下",
+  },
   clear: "条件をクリア",
   keyword: "キーワード検索",
   placeholder: [
