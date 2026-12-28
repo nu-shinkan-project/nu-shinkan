@@ -1,3 +1,4 @@
+import { ScheduleFilter } from "@/components/ScheduleFilter/ScheduleFilter";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
 import { ja } from "@/ja";
@@ -178,6 +179,12 @@ export function KeywordSearch({
           {ja.clear}
         </button>
       </div>
+      {mode === 0 && (
+        <ScheduleFilter
+          schedule={filters.schedule}
+          onChange={(schedule) => setFilters({ ...filters, schedule })}
+        />
+      )}
     </form>
   );
 }

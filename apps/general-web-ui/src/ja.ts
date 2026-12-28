@@ -9,6 +9,25 @@ export const ja = {
   tabs: ["イベントから探す", "部活・サークルから探す"],
   modes: "探し方",
   search: "検索",
+  schedule: {
+    expand: "日程を指定する",
+    weekdaysLabel: "曜日を選択",
+    weekdays: ["日", "月", "火", "水", "木", "金", "土"],
+    timetable: "時間割で指定",
+    periods: {
+      earlyMorning: "早朝",
+      period1: "1限",
+      period2: "2限",
+      lunch: "昼休み",
+      period3: "3限",
+      period4: "4限",
+      period5: "5限",
+      period6: "6限",
+      night: "夜",
+    },
+    guidance:
+      "終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
+  },
   clear: "条件をクリア",
   keyword: "キーワード検索",
   placeholder: [
