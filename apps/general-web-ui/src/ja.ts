@@ -4,6 +4,7 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 });
 
 export const ja = {
+  backToTop: "ページ上部へ戻る",
   siteName: "名大新歓まとめ",
   favorites: "お気に入り",
   information: "サイト案内",

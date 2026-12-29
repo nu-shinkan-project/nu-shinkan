@@ -3,7 +3,7 @@ import titleImage from "@/assets/title-icon.svg";
 import { ja } from "@/ja";
 import styles from "./HeroBanner.module.css";
 
-export function HeroBanner() {
+export function HeroBanner({ onReturn }: { onReturn: () => void }) {
   const header = useRef<HTMLElement>(null);
   const logo = useRef<HTMLHeadingElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -61,7 +61,10 @@ export function HeroBanner() {
     <header ref={header} className={styles.hero}>
       <div className={styles.inner}>
         <h1 ref={logo}>
-          <img src={titleImage} alt={ja.siteName} width="1200" height="200" />
+          <button type="button" onClick={onReturn} title={ja.backToTop}>
+            <img src={titleImage} alt={ja.siteName} width="1200" height="200" />
+            <span className="sr">{ja.backToTop}</span>
+          </button>
         </h1>
         <p>
           {ja.subtitle.map((phrase) => (

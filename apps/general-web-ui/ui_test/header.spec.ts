@@ -32,10 +32,35 @@ for (const width of [390, 800, 1280]) {
       await logo.evaluate((el) => el.getBoundingClientRect().width),
     ).toBeLessThan(expanded);
     expect(await position()).toBeCloseTo(top, 0);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    const back = page.getByRole("button", {
+      name: /名大新歓まとめ.*ページ上部へ戻る/,
+    });
+    if (width === 1280) await back.press("Enter");
+    else await back.click();
+    await expect(
+      page.getByRole("button", { name: "イベントから探す" }),
+    ).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator("header p")).toHaveCSS("opacity", "1");
     expect(
       await logo.evaluate((el) => el.getBoundingClientRect().width),
     ).toBeCloseTo(expanded, 0);
   });
 }
+
+test("returning via the title keeps the organization search and draft keyword", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const tab = page.getByRole("button", { name: "部活・サークルから探す" });
+  await tab.click();
+  const input = page.getByRole("combobox", { name: "キーワード検索" });
+  await input.fill("陶芸");
+  await input.press("Escape");
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(page.locator("header p")).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: /ページ上部へ戻る/ }).click();
+  await expect(tab).toBeFocused();
+  await expect(tab).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toHaveValue("陶芸");
+});
