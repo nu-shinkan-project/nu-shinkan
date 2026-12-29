@@ -14,6 +14,16 @@ export const ja = {
     weekdaysLabel: "曜日を選択",
     weekdays: ["日", "月", "火", "水", "木", "金", "土"],
     timetable: "時間割で指定",
+    custom: "時刻で指定",
+    start: "開始時間",
+    end: "終了時間",
+    separator: "–",
+    add: "＋",
+    remove: "×",
+    addRange: "時間帯を追加",
+    removeRange: "時間帯を削除",
+    invalidRange:
+      "終了時間は開始時間より後にしてください。この時間帯は検索に含めていません。",
     periods: {
       earlyMorning: "早朝",
       period1: "1限",

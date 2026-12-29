@@ -1,5 +1,11 @@
 import { ja } from "@/ja";
-import { timetable, type Schedule } from "@/schedule";
+import { useId, useRef, useState } from "react";
+import {
+  resolveTimeRange,
+  timetable,
+  type Schedule,
+  type TimeRange,
+} from "@/schedule";
 import styles from "./ScheduleFilter.module.css";
 
 const labels = ja.schedule;
@@ -11,6 +17,15 @@ function toggle<T>(selected: T[], value: T) {
     : [...selected, value];
 }
 
+type RangeRow = TimeRange & { id: number };
+
+function customRanges(rows: RangeRow[]) {
+  return rows.flatMap((row) => {
+    const result = resolveTimeRange(row);
+    return result.status === "valid" ? [result.range] : [];
+  });
+}
+
 export function ScheduleFilter({
   schedule = { weekdays: [], ranges: [] },
   onChange,
@@ -18,6 +33,24 @@ export function ScheduleFilter({
   schedule?: Schedule;
   onChange: (schedule: Schedule) => void;
 }) {
+  const [custom, setCustom] = useState(false);
+  const [selectedPeriods, setSelectedPeriods] = useState(schedule.ranges);
+  const [rows, setRows] = useState<RangeRow[]>([{ id: 0, start: "", end: "" }]);
+  const nextId = useRef(1);
+
+  function updateRows(next: RangeRow[]) {
+    setRows(next);
+    onChange({ ...schedule, ranges: customRanges(next) });
+  }
+
+  function switchMode() {
+    setCustom(!custom);
+    onChange({
+      ...schedule,
+      ranges: custom ? selectedPeriods : customRanges(rows),
+    });
+  }
+
   return (
     <>
       <div
@@ -41,28 +74,120 @@ export function ScheduleFilter({
           </button>
         ))}
       </div>
-      <div
-        className={styles.periods}
-        role="group"
-        aria-label={labels.timetable}
-      >
-        {periods.map((key) => (
+      <div className={styles.mode}>
+        <span className={custom ? undefined : styles.active}>
+          {labels.timetable}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={custom}
+          aria-label={labels.custom}
+          onClick={switchMode}
+        />
+        <span className={custom ? styles.active : undefined}>
+          {labels.custom}
+        </span>
+      </div>
+      {custom ? (
+        <div className={styles.ranges}>
+          {rows.map((row) => (
+            <TimeRangeInput
+              key={row.id}
+              row={row}
+              onChange={(updated) =>
+                updateRows(
+                  rows.map((item) => (item.id === row.id ? updated : item)),
+                )
+              }
+              onRemove={
+                rows.length > 1
+                  ? () => updateRows(rows.filter((item) => item.id !== row.id))
+                  : undefined
+              }
+            />
+          ))}
           <button
             type="button"
-            key={key}
-            aria-pressed={schedule.ranges.includes(timetable[key])}
+            aria-label={labels.addRange}
             onClick={() =>
-              onChange({
-                ...schedule,
-                ranges: toggle(schedule.ranges, timetable[key]),
-              })
+              setRows([...rows, { id: nextId.current++, start: "", end: "" }])
             }
           >
-            {labels.periods[key]}
+            {labels.add}
           </button>
-        ))}
-      </div>
-      <p>{labels.guidance}</p>
+        </div>
+      ) : (
+        <div
+          className={styles.periods}
+          role="group"
+          aria-label={labels.timetable}
+        >
+          {periods.map((key) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={schedule.ranges.includes(timetable[key])}
+              onClick={() => {
+                const ranges = toggle(selectedPeriods, timetable[key]);
+                setSelectedPeriods(ranges);
+                onChange({ ...schedule, ranges });
+              }}
+            >
+              {labels.periods[key]}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className={styles.guidance}>{labels.guidance}</p>
     </>
+  );
+}
+
+function TimeRangeInput({
+  row,
+  onChange,
+  onRemove,
+}: {
+  row: RangeRow;
+  onChange: (updated: RangeRow) => void;
+  onRemove?: () => void;
+}) {
+  const errorId = useId();
+  const invalid = resolveTimeRange(row).status === "invalid";
+
+  function field(name: "start" | "end") {
+    return (
+      <input
+        type="time"
+        aria-label={labels[name]}
+        value={row[name]}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? errorId : undefined}
+        onChange={(e) => onChange({ ...row, [name]: e.target.value })}
+      />
+    );
+  }
+
+  return (
+    <div className={styles.range}>
+      {field("start")}
+      <span aria-hidden="true">{labels.separator}</span>
+      {field("end")}
+      {onRemove && (
+        <button
+          type="button"
+          aria-label={labels.removeRange}
+          onClick={onRemove}
+        >
+          {labels.remove}
+        </button>
+      )}
+      {invalid && (
+        <p id={errorId} className={styles.error} role="alert">
+          {labels.invalidRange}
+        </p>
+      )}
+    </div>
   );
 }

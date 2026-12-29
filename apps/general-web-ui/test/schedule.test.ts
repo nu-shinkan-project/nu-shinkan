@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { matchesSchedule, timetable } from "../src/schedule";
+import { matchesSchedule, resolveTimeRange, timetable } from "../src/schedule";
 
 const date = "2026-03-24"; // Tuesday
 
@@ -65,3 +65,27 @@ it("matches intermediate days and preserves unrestricted searches", () => {
   ).toBe(true);
   expect(matchesSchedule(event, { weekdays: [], ranges: [] })).toBe(true);
 });
+
+it.each([
+  ["", "", "empty"],
+  ["12:00", "12:00", "invalid"],
+  ["13:00", "12:00", "invalid"],
+  ["", "00:00", "invalid"],
+])("classifies custom range %s–%s as %s", (start, end, status) => {
+  expect(resolveTimeRange({ start, end }).status).toBe(status);
+});
+
+it.each([
+  ["", "08:45", "00:00", "08:45"],
+  ["23:59", "", "23:59", "24:00"],
+  ["00:00", "", "00:00", "24:00"],
+  ["10:30", "12:00", "10:30", "12:00"],
+])(
+  "resolves custom range %s–%s within the selected day",
+  (start, end, from, until) => {
+    expect(resolveTimeRange({ start, end })).toEqual({
+      status: "valid",
+      range: { start: from, end: until },
+    });
+  },
+);

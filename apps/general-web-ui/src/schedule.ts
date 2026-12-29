@@ -1,4 +1,13 @@
-type TimeRange = { start: string; end: string };
+export type TimeRange = { start: string; end: string };
+
+// Native time fields provide zero-padded HH:mm values or an empty string.
+export function resolveTimeRange(input: TimeRange) {
+  if (!input.start && !input.end) return { status: "empty" } as const;
+  const start = input.start || "00:00";
+  const end = input.end || "24:00";
+  if (start >= end) return { status: "invalid" } as const;
+  return { status: "valid", range: { start, end } } as const;
+}
 
 export const timetable = {
   earlyMorning: { start: "00:00", end: "08:45" },

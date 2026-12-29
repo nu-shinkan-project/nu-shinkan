@@ -10,10 +10,10 @@
 
 .periods {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--nu-semantic-space-gutter);
+  margin-top: var(--nu-semantic-space-inline);
 }
 
-.periods + p {
+.guidance {
   margin-top: var(--nu-semantic-space-stack);
   text-align: right;
   font-size: var(--nu-semantic-type-label-font-size);
@@ -23,5 +23,114 @@
 @media (min-width: 680px) {
   .periods {
     grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nu-semantic-space-inline);
+  margin-top: var(--nu-semantic-space-gutter);
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+
+.mode span {
+  color: var(--nu-semantic-color-muted);
+}
+
+.mode .active {
+  color: var(--nu-semantic-color-text);
+  font-weight: var(--nu-semantic-type-label-font-weight);
+}
+
+.mode button[role="switch"] {
+  display: grid;
+  align-items: center;
+  width: 48px;
+  border: 0;
+}
+
+.mode button::before,
+.mode button::after {
+  content: "";
+  grid-area: 1 / 1;
+  border-radius: var(--nu-semantic-radius-pill);
+}
+
+.mode button::before {
+  height: var(--nu-semantic-space-panel);
+  background: var(--nu-component-chip-selected-background);
+  border: var(--nu-semantic-stroke-thin) solid
+    var(--nu-semantic-color-strong-border);
+}
+
+.mode button::after {
+  width: var(--nu-semantic-space-gutter);
+  height: var(--nu-semantic-space-gutter);
+  margin: 0 var(--nu-primitive-space-4);
+  background: var(--nu-component-chip-selected-foreground);
+}
+
+.mode button[aria-checked="true"]::after {
+  justify-self: end;
+}
+
+.ranges {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--nu-semantic-space-stack);
+}
+
+.range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--nu-semantic-space-inline);
+}
+
+.range input {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--nu-semantic-space-inline);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-component-input-border);
+  border-radius: var(--nu-component-input-radius);
+  background: var(--nu-component-input-background);
+}
+
+.ranges button {
+  min-width: 44px;
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: var(--nu-semantic-color-error-text);
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+
+@container (width >= 300px) {
+  .range button {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+
+@container (width < 300px) {
+  .range button {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+@container (width < 360px) {
+  .range {
+    column-gap: var(--nu-primitive-space-4);
+  }
+
+  .range input {
+    padding: 0 var(--nu-primitive-space-4);
+    font-size: var(--nu-semantic-type-support-font-size);
   }
 }

@@ -185,6 +185,7 @@ export function KeywordSearch({
       >
         {mode === 0 ? (
           <ScheduleFilter
+            key={resetKey}
             schedule={filters.schedule}
             onChange={(schedule) => setFilters({ ...filters, schedule })}
           />
