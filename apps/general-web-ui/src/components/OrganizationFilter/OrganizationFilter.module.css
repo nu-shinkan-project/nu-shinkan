@@ -1,7 +1,6 @@
 .fields {
   display: grid;
   gap: var(--nu-semantic-space-gutter);
-  padding: var(--nu-semantic-space-inline);
 }
 
 .fields select,
@@ -11,9 +10,9 @@
   min-height: 44px;
   padding: 0 var(--nu-semantic-space-stack);
   font: inherit;
-  color: inherit;
-  background: var(--nu-component-input-background);
-  border: var(--nu-semantic-stroke-thin) solid var(--nu-component-input-border);
+  border: 0;
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
   border-radius: var(--nu-component-input-radius);
 }
 

@@ -4,8 +4,15 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 });
 
 export const ja = {
-  title: ["好きなこと、", "ここにある。"],
-  subtitle: "部活・サークルも、新歓イベントも。あなたに合う大学生活を探そう。",
+  siteName: "名大新歓まとめ",
+  favorites: "お気に入り",
+  information: "サイト案内",
+  subtitle: [
+    "部活・サークルも、",
+    "新歓イベントも。",
+    "あなたに合う",
+    "大学生活を探そう。",
+  ],
   tabs: ["イベントから探す", "部活・サークルから探す"],
   modes: "探し方",
   search: "検索",

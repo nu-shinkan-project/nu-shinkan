@@ -1,3 +1,7 @@
+.results h2,
+.card h3 {
+  color: var(--nu-semantic-color-heading);
+}
 .results {
   display: flex;
   align-items: center;
@@ -28,8 +32,7 @@
   padding: var(--nu-component-card-padding);
   background: var(--nu-semantic-color-surface);
   border-radius: var(--nu-component-card-radius);
-  border: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-strong-border);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
   margin-bottom: var(--nu-semantic-space-gutter);
   align-items: flex-start;
   gap: var(--nu-semantic-space-panel);

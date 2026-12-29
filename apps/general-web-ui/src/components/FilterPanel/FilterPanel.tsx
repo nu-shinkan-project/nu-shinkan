@@ -46,6 +46,11 @@ export function FilterPanel({
           onClick={() => setOpen(!open)}
         >
           {label}
+          <span aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
         </button>
         <button type="button" className={styles.clear} onClick={onClear}>
           {ja.clear}

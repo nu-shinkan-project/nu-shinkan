@@ -20,17 +20,19 @@ function MainPage() {
   const listings = Route.useLoaderData();
   const [mode, setMode] = useState(0);
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <HeroBanner />
-      {listings ? (
-        <>
-          <SearchTabs mode={mode} onChange={setMode} />
-          <Search listings={listings} key={mode} mode={mode} />
-        </>
-      ) : (
-        <p>{ja.unavailable}</p>
-      )}
-    </main>
+      <main>
+        {listings ? (
+          <>
+            <SearchTabs mode={mode} onChange={setMode} />
+            <Search listings={listings} key={mode} mode={mode} />
+          </>
+        ) : (
+          <p>{ja.unavailable}</p>
+        )}
+      </main>
+    </div>
   );
 }
 
