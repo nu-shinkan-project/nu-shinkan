@@ -1,13 +1,16 @@
-import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
+import { DayAgenda } from "@/components/DayAgenda/DayAgenda";
+import { ResultCard } from "./ResultCard";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
 import type { Entry } from "@/search";
 export function SearchResults({
   mode,
+  searchId,
   results,
   total,
 }: {
   mode: number;
+  searchId: number;
   results: Entry[];
   total: number;
 }) {
@@ -22,42 +25,15 @@ export function SearchResults({
           })}
         </h2>
       </div>
-      {!results.length && <p>{ja.empty}</p>}
-      {results.map(({ organization, event }) => (
-        <article className={styles.card} key={event?.id ?? organization.id}>
-          {event && (
-            <strong>
-              <DateTimeText
-                language={ja}
-                usage="eventCardDate"
-                date={event.date}
-              />
-            </strong>
-          )}
-          <div>
-            <h3>{event?.name ?? organization.name}</h3>
-            {event && <b>{organization.name}</b>}
-            <p>{event?.description ?? organization.description}</p>
-            {event ? (
-              <div>
-                <div>
-                  <DateTimeText
-                    language={ja}
-                    usage="eventTime"
-                    start={event.start}
-                    end={event.end}
-                  />
-                </div>
-                <div>{event.place}</div>
-              </div>
-            ) : (
-              organization.tags.map((tag) => (
-                <span key={tag}>{ja.tagLabel({ tag })} </span>
-              ))
-            )}
-          </div>
-        </article>
-      ))}
+      {mode === 0 ? (
+        <DayAgenda key={searchId} results={results} />
+      ) : results.length ? (
+        results.map((entry) => (
+          <ResultCard key={entry.organization.id} {...entry} />
+        ))
+      ) : (
+        <p>{ja.empty}</p>
+      )}
     </section>
   );
 }

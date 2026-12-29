@@ -71,6 +71,8 @@ test("activity filters combine and remember the custom cost until cleared", asyn
 test("only the active time method filters results and both retain their inputs", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date("2026-03-24T09:00:00+09:00"));
+  await page.reload();
   await button(page, "日程を指定する").click();
   const event = page.getByRole("heading", {
     name: "スポーツ大会",

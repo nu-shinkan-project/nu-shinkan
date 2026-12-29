@@ -51,6 +51,7 @@ function Search({
   listings: Listings;
 }) {
   const [filters, setFilters] = useState(empty);
+  const [searchId, setSearchId] = useState(0);
   const entries: Entry[] = mode
     ? organizations.map((organization) => ({ organization }))
     : events;
@@ -61,9 +62,17 @@ function Search({
         mode={mode}
         organizations={organizations}
         filters={filters}
-        setFilters={setFilters}
+        setFilters={(next) => {
+          setFilters(next);
+          setSearchId((id) => id + 1);
+        }}
       />
-      <SearchResults results={results} total={entries.length} mode={mode} />
+      <SearchResults
+        searchId={searchId}
+        results={results}
+        total={entries.length}
+        mode={mode}
+      />
     </>
   );
 }

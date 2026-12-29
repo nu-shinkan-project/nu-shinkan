@@ -105,6 +105,26 @@ export const ja = {
     total: number;
   }) =>
     `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
+  agenda: {
+    label: "イベント日別一覧",
+    strip: "日付を選択（左右にスクロール）",
+    list: "日別イベント一覧",
+    today: "今日",
+    goToday: "今日へ移動",
+    empty: "この日の条件に一致するイベントはありません。",
+    count: ({ count }: { count: number }) => `${count}件`,
+    choice: ({ date, count }: { date: string; count: number }) =>
+      `${date} ${count}件`,
+  },
+  monthDay: (date: string) => {
+    const [, month, day] = date.split("-").map(Number);
+    return `${month}/${day}`;
+  },
+  weekday: (date: string) => weekday.format(new Date(date)),
+  dayHeading: (date: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
+  },
   eventCardDate: (date: string) => {
     const [, month, day] = date.split("-").map(Number);
     const label = weekday.format(new Date(date + "T00:00:00+09:00"));

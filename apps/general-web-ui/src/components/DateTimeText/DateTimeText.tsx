@@ -1,14 +1,15 @@
 import type { ja } from "@/ja";
 
+type DateUsage = "eventCardDate" | "monthDay" | "weekday" | "dayHeading";
 type Props = {
-  language: Pick<typeof ja, "eventCardDate" | "eventTime">;
+  language: Pick<typeof ja, DateUsage | "eventTime">;
 } & (
-  | { usage: "eventCardDate"; date: string }
+  | { usage: DateUsage; date: string }
   | { usage: "eventTime"; start: string; end: string | null }
 );
 
 export function DateTimeText(props: Props) {
-  return props.usage === "eventCardDate"
-    ? props.language.eventCardDate(props.date)
-    : props.language.eventTime(props);
+  return props.usage === "eventTime"
+    ? props.language.eventTime(props)
+    : props.language[props.usage](props.date);
 }
