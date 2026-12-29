@@ -91,6 +91,7 @@ export function ScheduleFilter({
       </div>
       {custom ? (
         <div className={styles.ranges}>
+          <p className={styles.rangeGuidance}>{labels.rangeGuidance}</p>
           {rows.map((row) => (
             <TimeRangeInput
               key={row.id}

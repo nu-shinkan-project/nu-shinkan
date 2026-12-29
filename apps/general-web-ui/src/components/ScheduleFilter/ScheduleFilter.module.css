@@ -16,6 +16,10 @@
 .guidance {
   margin-top: var(--nu-semantic-space-stack);
   text-align: right;
+}
+
+.guidance,
+.rangeGuidance {
   font-size: var(--nu-semantic-type-label-font-size);
   color: var(--nu-semantic-color-muted);
 }

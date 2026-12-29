@@ -22,6 +22,8 @@ export const ja = {
     remove: "×",
     addRange: "時間帯を追加",
     removeRange: "時間帯を削除",
+    rangeGuidance:
+      "開始が空欄なら0時から、終了が空欄なら24時まで検索します。両方が空欄の行は無視します。",
     invalidRange:
       "終了時間は開始時間より後にしてください。この時間帯は検索に含めていません。",
     periods: {
