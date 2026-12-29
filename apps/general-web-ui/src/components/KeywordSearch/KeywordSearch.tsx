@@ -1,6 +1,3 @@
-import { FilterPanel } from "@/components/FilterPanel/FilterPanel";
-import { OrganizationFilter } from "@/components/OrganizationFilter/OrganizationFilter";
-import { ScheduleFilter } from "@/components/ScheduleFilter/ScheduleFilter";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
 import { ja } from "@/ja";
@@ -16,7 +13,6 @@ export function KeywordSearch({
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
-  const [resetKey, setResetKey] = useState(0);
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -25,11 +21,6 @@ export function KeywordSearch({
   function close() {
     setOpen(false);
     setActive(-1);
-  }
-  function clearPanel() {
-    setResetKey((key) => key + 1);
-    const { keyword, tags, organization } = filters;
-    setFilters({ keyword, tags, organization });
   }
   function choose(item: (typeof options)[number]) {
     setFilters({
@@ -44,9 +35,6 @@ export function KeywordSearch({
   }
   return (
     <form
-      className={styles.panel}
-      role="search"
-      aria-label={ja.search}
       onSubmit={(e) => {
         e.preventDefault();
         setFilters({ ...filters, keyword: input });
@@ -120,11 +108,12 @@ export function KeywordSearch({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(item)}
                   >
-                    {item.kind === "tag" ? "# " : ""}
-                    {item.name}
+                    {item.kind === "tag"
+                      ? ja.tagLabel({ tag: item.name })
+                      : item.name}
                     <small>
                       {item.kind === "tag"
-                        ? item.count + "件"
+                        ? ja.tagCount({ count: item.count })
                         : ja.filterOrganization}
                     </small>
                   </button>
@@ -134,7 +123,7 @@ export function KeywordSearch({
             {!options.length && ja.noSuggestions}
           </div>
           <span className="sr" role="status">
-            {expanded ? ja.announce(options.length) : ""}
+            {expanded ? ja.announce({ count: options.length }) : ""}
           </span>
         </div>
         <button className={styles.primary} type="submit">
@@ -158,7 +147,7 @@ export function KeywordSearch({
           <button
             key={tag}
             type="button"
-            aria-label={ja.removeTag(tag)}
+            aria-label={ja.removeTag({ name: tag })}
             onClick={() =>
               setFilters({
                 ...filters,
@@ -166,37 +155,21 @@ export function KeywordSearch({
               })
             }
           >
-            # {tag} ×
+            {ja.tagChip({ tag })}
           </button>
         ))}
         {filters.organization && (
           <button
             type="button"
-            aria-label={ja.removeOrganization(filters.organization.name)}
+            aria-label={ja.removeOrganization({
+              name: filters.organization.name,
+            })}
             onClick={() => setFilters({ ...filters, organization: undefined })}
           >
-            {filters.organization.name} ×
+            {ja.organizationChip({ name: filters.organization.name })}
           </button>
         )}
       </div>
-      <FilterPanel
-        onClear={clearPanel}
-        label={mode === 0 ? ja.schedule.expand : ja.organizationFilter.expand}
-      >
-        {mode === 0 ? (
-          <ScheduleFilter
-            key={resetKey}
-            schedule={filters.schedule}
-            onChange={(schedule) => setFilters({ ...filters, schedule })}
-          />
-        ) : (
-          <OrganizationFilter
-            key={resetKey}
-            filters={filters}
-            onChange={setFilters}
-          />
-        )}
-      </FilterPanel>
     </form>
   );
 }

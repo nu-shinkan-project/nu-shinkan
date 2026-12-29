@@ -79,7 +79,7 @@ export function OrganizationFilter({
           <option value="0">{labels.free}</option>
           {limits.map((limit) => (
             <option key={limit} value={limit}>
-              {labels.limit(limit)}
+              {labels.limit({ amount: limit })}
             </option>
           ))}
           <option value="custom">{labels.custom}</option>

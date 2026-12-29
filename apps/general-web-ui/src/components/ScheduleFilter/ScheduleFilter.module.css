@@ -15,11 +15,9 @@
 
 .guidance {
   margin-top: var(--nu-semantic-space-stack);
-  text-align: right;
-}
-
-.guidance,
-.rangeGuidance {
+  width: fit-content;
+  margin-inline-start: auto;
+  text-align: start;
   font-size: var(--nu-semantic-type-label-font-size);
   color: var(--nu-semantic-color-muted);
 }

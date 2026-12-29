@@ -1,0 +1,14 @@
+.panel {
+  padding: var(--nu-component-card-padding);
+  background: var(--nu-semantic-color-surface);
+  border: var(--nu-semantic-stroke-thin) solid
+    var(--nu-semantic-color-strong-border);
+  border-radius: 0 0 var(--nu-component-card-radius)
+    var(--nu-component-card-radius);
+}
+
+@media (max-width: 680px) {
+  .panel {
+    padding: var(--nu-semantic-space-gutter);
+  }
+}

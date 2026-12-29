@@ -1,6 +1,6 @@
 import { HeroBanner } from "@/components/HeroBanner/HeroBanner";
 import { SearchTabs } from "@/components/SearchTabs/SearchTabs";
-import { KeywordSearch } from "@/components/KeywordSearch/KeywordSearch";
+import { SearchPanel } from "@/components/SearchPanel/SearchPanel";
 import { SearchResults } from "@/components/SearchResults/SearchResults";
 import styles from "@/MainPage.module.css";
 import { createFileRoute } from "@tanstack/react-router";
@@ -48,7 +48,7 @@ function Search({
   const results = entries.filter((entry) => matches(entry, filters));
   return (
     <>
-      <KeywordSearch
+      <SearchPanel
         mode={mode}
         organizations={organizations}
         filters={filters}

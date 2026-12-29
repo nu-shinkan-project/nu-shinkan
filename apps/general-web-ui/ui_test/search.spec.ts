@@ -128,3 +128,28 @@ test("changing tabs clears search conditions and closes the panel", async ({
   await panel.click();
   await expect(button(page, "火")).toHaveAttribute("aria-pressed", "false");
 });
+
+test("Enter in the cost field leaves a draft keyword unsubmitted", async ({
+  page,
+}) => {
+  await button(page, "部活・サークルから探す").click();
+  await button(page, "条件から検索する").click();
+  await page
+    .getByLabel("1年間の活動費（目安）")
+    .selectOption({ label: "金額を入力" });
+  const keyword = page.getByRole("combobox", { name: "キーワード検索" });
+  const sketch = page.getByRole("heading", {
+    name: "【架空】木漏れ日スケッチ会",
+  });
+  await keyword.fill("工房");
+  await keyword.press("Escape");
+  await expect(sketch).toBeVisible();
+  await page.getByRole("textbox").press("Enter");
+  await expect(sketch).toBeVisible();
+  await expect(keyword).toHaveValue("工房");
+  await keyword.press("Enter");
+  await expect(sketch).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "【架空】土の音陶芸会" }),
+  ).toBeVisible();
+});

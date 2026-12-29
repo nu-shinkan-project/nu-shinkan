@@ -51,7 +51,9 @@ export function SearchResults({
                 <div>{event.place}</div>
               </div>
             ) : (
-              organization.tags.map((tag) => <span key={tag}># {tag} </span>)
+              organization.tags.map((tag) => (
+                <span key={tag}>{ja.tagLabel({ tag })} </span>
+              ))
             )}
           </div>
         </article>

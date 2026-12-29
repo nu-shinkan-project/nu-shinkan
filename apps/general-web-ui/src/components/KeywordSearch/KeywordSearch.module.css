@@ -33,18 +33,12 @@
   color: var(--nu-component-chip-selected-foreground);
 }
 
-.panel,
 .popup {
   padding: var(--nu-component-card-padding);
   background: var(--nu-semantic-color-surface);
   border-radius: var(--nu-component-card-radius);
   border: var(--nu-semantic-stroke-thin) solid
     var(--nu-semantic-color-strong-border);
-}
-
-.panel {
-  border-radius: 0 0 var(--nu-component-card-radius)
-    var(--nu-component-card-radius);
 }
 
 .field {
@@ -127,10 +121,6 @@
 }
 
 @media (max-width: 680px) {
-  .panel {
-    padding: var(--nu-semantic-space-gutter);
-  }
-
   .primary {
     padding: 0 var(--nu-semantic-space-stack);
   }

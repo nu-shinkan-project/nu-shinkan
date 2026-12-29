@@ -22,8 +22,7 @@ export const ja = {
     remove: "×",
     addRange: "時間帯を追加",
     removeRange: "時間帯を削除",
-    rangeGuidance:
-      "開始が空欄なら0時から、終了が空欄なら24時まで検索します。両方が空欄の行は無視します。",
+    rangeGuidance: "※開始が空欄なら0時から、終了が空欄なら24時まで検索します。",
     invalidRange:
       "終了時間は開始時間より後にしてください。この時間帯は検索に含めていません。",
     periods: {
@@ -38,7 +37,7 @@ export const ja = {
       night: "夜",
     },
     guidance:
-      "終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
+      "※終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
   },
   organizationFilter: {
     expand: "条件から検索する",
@@ -57,7 +56,8 @@ export const ja = {
     cost: "1年間の活動費（目安）",
     unlimited: "指定しない",
     free: "無料",
-    limit: (amount: number) => `${amount.toLocaleString("ja-JP")}円以下`,
+    limit: ({ amount }: { amount: number }) =>
+      `${amount.toLocaleString("ja-JP")}円以下`,
     custom: "金額を入力",
     annual: "年間",
     yenLimit: "円以下",
@@ -72,16 +72,21 @@ export const ja = {
   selected: "選択中のタグ・部活・サークル",
   tag: "タグ",
   organization: "部活・サークル",
+  tagLabel: ({ tag }: { tag: string }) => `# ${tag}`,
+  tagCount: ({ count }: { count: number }) => `${count}件`,
+  tagChip: ({ tag }: { tag: string }) => `# ${tag} ×`,
+  organizationChip: ({ name }: { name: string }) => `${name} ×`,
   filterOrganization: "部活・サークルで絞る",
   empty: "条件に一致する検索結果がありません。",
   noSuggestions:
     "一致するタグ・部活・サークルはありません。Enterでキーワード検索できます。",
-  announce: (count: number) =>
+  announce: ({ count }: { count: number }) =>
     count
       ? `${count}件の候補。上下キーで選択できます。`
       : "一致する候補はありません。",
-  removeTag: (name: string) => `タグ ${name}を解除`,
-  removeOrganization: (name: string) => `部活・サークル ${name}の選択を解除`,
+  removeTag: ({ name }: { name: string }) => `タグ ${name}を解除`,
+  removeOrganization: ({ name }: { name: string }) =>
+    `部活・サークル ${name}の選択を解除`,
   heading: ({
     mode,
     count,
