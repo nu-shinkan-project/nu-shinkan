@@ -353,7 +353,24 @@ test("the end message follows the final date and event, not an intermediate batc
       return last.count();
     })
     .toBe(1);
+  // Keep the last date visible without selecting it through horizontal scrolling.
+  const earlier = strip.getByRole("button", { name: /2027年1月10日/ });
+  await earlier.evaluate((button) => {
+    const row = button.parentElement!;
+    row.scrollLeft +=
+      button.getBoundingClientRect().left - row.getBoundingClientRect().left;
+  });
+  await expect(earlier).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  const pinned = (await strip.boundingBox())!.y;
   await last.click();
+  await expect(list.locator("[data-day]").first()).toHaveAttribute(
+    "data-day",
+    "2027-01-13",
+  );
+  await expect
+    .poll(async () => Math.abs((await strip.boundingBox())!.y - pinned))
+    .toBeLessThanOrEqual(1);
   await expect(strip.getByText(end)).toBeInViewport({ ratio: 0.99 });
   await expect(list.getByText(end)).toBeInViewport();
   await expect(list.getByRole("article").last()).toBeInViewport();

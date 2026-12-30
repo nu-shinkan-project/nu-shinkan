@@ -322,7 +322,12 @@ export function DayAgenda({
           </button>
         )}
       </div>
-      <div role="region" aria-label={text.list} ref={list}>
+      <div
+        className={styles.list}
+        role="region"
+        aria-label={text.list}
+        ref={list}
+      >
         {dates
           .filter((date) => date >= start)
           .map((date) => {

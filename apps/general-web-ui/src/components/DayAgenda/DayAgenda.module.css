@@ -136,6 +136,10 @@
 .row:has(.today:not([data-left])) .years span:has(~ span:not([hidden])) {
   max-width: calc(var(--year-end) - 3rem);
 }
+.list {
+  /* Selecting a date removes earlier days. Keep the browser from moving the page with them. */
+  overflow-anchor: none;
+}
 .day {
   display: flow-root;
 }
