@@ -2,21 +2,32 @@ import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
 import type { Entry } from "@/search";
-export function ResultCard({ organization, event }: Entry) {
+export function ResultCard({
+  organization,
+  event,
+  finished,
+}: Entry & { finished?: boolean }) {
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-finished={finished || undefined}>
       {event && (
         <strong>
           <DateTimeText language={ja} usage="eventCardDate" date={event.date} />
         </strong>
       )}
       <div>
-        {event ? <h4>{event.name}</h4> : <h3>{organization.name}</h3>}
+        {event ? (
+          <h4>
+            {event.name}
+            {finished && <span className="sr">{ja.finished}</span>}
+          </h4>
+        ) : (
+          <h3>{organization.name}</h3>
+        )}
         {event && <b>{organization.name}</b>}
         <p>{event?.description ?? organization.description}</p>
         {event ? (
           <div>
-            <div>
+            <div className={styles.time}>
               <DateTimeText
                 language={ja}
                 usage="eventTime"

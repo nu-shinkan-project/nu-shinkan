@@ -5,6 +5,7 @@ function button(page: Page, name: string) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-03-24T09:00:00+09:00"));
   await page.goto("/");
 });
 
@@ -71,8 +72,6 @@ test("activity filters combine and remember the custom cost until cleared", asyn
 test("only the active time method filters results and both retain their inputs", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date("2026-03-24T09:00:00+09:00"));
-  await page.reload();
   await button(page, "日程を指定する").click();
   const event = page.getByRole("heading", {
     name: "スポーツ大会",
@@ -114,6 +113,8 @@ test("only the active time method filters results and both retain their inputs",
 test("changing tabs clears search conditions and closes the panel", async ({
   page,
 }) => {
+  const heading = page.getByRole("heading", { name: /^イベント \(/ });
+  const initial = await heading.innerText();
   const input = page.getByRole("combobox", { name: "キーワード検索" });
   await input.fill("スポーツ大会");
   await input.press("Enter");
@@ -124,9 +125,7 @@ test("changing tabs clears search conditions and closes the panel", async ({
   await expect(input).toHaveValue("");
   await button(page, "イベントから探す").click();
   await expect(panel).toHaveAttribute("aria-expanded", "false");
-  await expect(
-    page.getByRole("heading", { name: "イベント (全件)" }),
-  ).toBeVisible();
+  await expect(heading).toHaveText(initial);
   await panel.click();
   await expect(button(page, "火")).toHaveAttribute("aria-pressed", "false");
 });

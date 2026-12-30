@@ -5,6 +5,7 @@ for (const width of [390, 800, 1280]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 650 });
+    await page.clock.setFixedTime(new Date("2026-04-01T12:00:00+09:00"));
     await page.goto("/");
     const logo = page.getByRole("img", { name: "名大新歓まとめ" });
     const search = page.getByRole("search");

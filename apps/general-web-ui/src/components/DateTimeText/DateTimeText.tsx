@@ -1,6 +1,7 @@
 import type { ja } from "@/ja";
 
-type DateUsage = "eventCardDate" | "monthDay" | "weekday" | "dayHeading";
+type DateUsage =
+  "eventCardDate" | "year" | "monthDay" | "weekday" | "dayHeading";
 type Props = {
   language: Pick<typeof ja, DateUsage | "eventTime">;
 } & (

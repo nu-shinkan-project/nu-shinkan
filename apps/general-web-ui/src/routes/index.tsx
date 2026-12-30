@@ -6,7 +6,7 @@ import styles from "@/MainPage.module.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { ja } from "@/ja";
-import { matches, type Entry, type Filters } from "@/search";
+import type { Entry, Filters } from "@/search";
 import { loadListings, type Listings } from "@/data/listings";
 
 export const Route = createFileRoute("/")({
@@ -55,7 +55,6 @@ function Search({
   const entries: Entry[] = mode
     ? organizations.map((organization) => ({ organization }))
     : events;
-  const results = entries.filter((entry) => matches(entry, filters));
   return (
     <>
       <SearchPanel
@@ -69,8 +68,8 @@ function Search({
       />
       <SearchResults
         searchId={searchId}
-        results={results}
-        total={entries.length}
+        entries={entries}
+        filters={filters}
         mode={mode}
       />
     </>

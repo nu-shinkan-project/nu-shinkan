@@ -85,6 +85,8 @@ export const ja = {
   tagChip: ({ tag }: { tag: string }) => `# ${tag} ×`,
   organizationChip: ({ name }: { name: string }) => `${name} ×`,
   filterOrganization: "部活・サークルで絞る",
+  includeFinished: "終了済みのイベントも含む",
+  finished: "終了済み",
   empty: "条件に一致する検索結果がありません。",
   noSuggestions:
     "一致するタグ・部活・サークルはありません。Enterでキーワード検索できます。",
@@ -110,12 +112,15 @@ export const ja = {
     strip: "日付を選択（左右にスクロール）",
     list: "日別イベント一覧",
     today: "今日",
+    previous: "1つ前",
     goToday: "今日へ移動",
+    end: ["これ以降は", "ありません"],
     empty: "この日の条件に一致するイベントはありません。",
     count: ({ count }: { count: number }) => `${count}件`,
     choice: ({ date, count }: { date: string; count: number }) =>
       `${date} ${count}件`,
   },
+  year: (date: string) => `${date.slice(0, 4)}年`,
   monthDay: (date: string) => {
     const [, month, day] = date.split("-").map(Number);
     return `${month}/${day}`;

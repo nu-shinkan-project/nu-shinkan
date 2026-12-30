@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { matchesSchedule, resolveTimeRange, timetable } from "../src/schedule";
+import {
+  eventCutoff,
+  matchesSchedule,
+  resolveTimeRange,
+  timetable,
+} from "../src/schedule";
 
 const date = "2026-03-24"; // Tuesday
 
@@ -89,3 +94,14 @@ it.each([
     });
   },
 );
+
+it("keeps events with no end time until midnight in Japan", () => {
+  expect(eventCutoff({ date, start: "12:00", end: null })).toBe(
+    Date.parse("2026-03-24T15:00:00Z"),
+  );
+});
+it("uses the published end date for an overnight event", () => {
+  expect(
+    eventCutoff({ date, start: "23:30", endDate: "2026-03-25", end: "01:00" }),
+  ).toBe(Date.parse("2026-03-24T16:00:00Z"));
+});

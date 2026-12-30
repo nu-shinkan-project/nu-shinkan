@@ -9,41 +9,59 @@ import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import { ResultCard } from "@/components/SearchResults/ResultCard";
 import { ja } from "@/ja";
 import type { Entry } from "@/search";
+import { YearLabels } from "./YearLabels";
 import { groupEvents } from "./days";
 import styles from "./DayAgenda.module.css";
 
 const text = ja.agenda;
 
-export function DayAgenda({ results }: { results: Entry[] }) {
+export function DayAgenda({
+  results,
+  finished,
+}: {
+  results: Entry[];
+  finished: ReadonlySet<string>;
+}) {
   const groups = useMemo(() => groupEvents(results), [results]);
   const [today, setToday] = useState(() => todayInJapan());
-  const [selected, setSelected] = useState(() =>
-    automaticReferenceDate([...groups.keys()], today),
+  const eventDates = useMemo(() => [...groups.keys()].sort(), [groups]);
+  const first = eventDates[0] < today ? eventDates[0] : today;
+  const last =
+    eventDates[eventDates.length - 1] > today
+      ? eventDates[eventDates.length - 1]
+      : today;
+  const range = useCallback(
+    (start: string, count: number) =>
+      calendarDays(start, count).filter(
+        (date) => date >= first && date <= last,
+      ),
+    [first, last],
   );
+  const [selected, setSelected] = useState(() =>
+    automaticReferenceDate(eventDates, today),
+  );
+  // Earlier days are reachable from the strip without pushing the first result
+  // down the page. Selecting one extends the page back to that date.
+  const [start, setStart] = useState(selected);
   const [notice, setNotice] = useState<string>();
   const [dates, setDates] = useState([selected]);
   const [side, setSide] = useState<"left" | "right">();
   const strip = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const batch = useRef(0);
-  const target = useRef<string | undefined>(selected);
+  const selection = useRef<"click" | "shortcut" | "scroll" | undefined>(
+    undefined,
+  );
+  const previousDate = eventDates.findLast((date) => date < selected);
+  const selectedButton = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
-  const anchor = useRef<
-    { day: Element; top: number; button: Element; left: number } | undefined
-  >(undefined);
+  const anchor = useRef<{ button: Element; left: number } | undefined>(
+    undefined,
+  );
 
   useLayoutEffect(() => {
     const row = strip.current!;
-    const body = list.current!;
-    function dock() {
-      const boundary = parseFloat(
-        getComputedStyle(row).getPropertyValue("--compact-height"),
-      );
-      body.classList.toggle(
-        styles.active,
-        row.getBoundingClientRect().top <= boundary + 1,
-      );
-    }
+    const bar = row.parentElement!;
     function resize() {
       const css = getComputedStyle(row);
       const gap = parseFloat(css.columnGap);
@@ -51,24 +69,25 @@ export function DayAgenda({ results }: { results: Entry[] }) {
         (row.clientWidth + gap) /
           (parseFloat(css.getPropertyValue("--min-date")) + gap),
       );
-      const count = Math.max(1, capacity - (capacity % 2 === 0 ? 1 : 0));
+      const count = Math.max(1, capacity);
       if (!batch.current) {
-        setDates(([date]) =>
-          calendarDays(addDays(date, -count), count * 2 + 1),
-        );
+        setDates(([date]) => range(addDays(date, -count), count * 2 + 1));
       }
       batch.current = count;
+      const stride = (row.clientWidth + gap) / count;
+      row.style.setProperty("--date-width", stride - gap + "px");
       row.style.setProperty(
-        "--date-width",
-        (row.clientWidth + gap) / count - gap + "px",
+        "--trailing-space",
+        Math.floor((count - 1) / 2) * stride + "px",
       );
-      const button = row.querySelector('[aria-pressed="true"]')!;
-      center(row, button);
-      dock();
+      list.current!.style.setProperty(
+        "--strip-height",
+        bar.offsetHeight + "px",
+      );
+      alignDate(row, selectedButton.current!);
     }
     const observer = new ResizeObserver(resize);
-    observer.observe(row, { box: "border-box" });
-    window.addEventListener("scroll", dock);
+    observer.observe(bar);
     let timer: number;
     function updateToday() {
       const now = new Date();
@@ -82,52 +101,52 @@ export function DayAgenda({ results }: { results: Entry[] }) {
     document.addEventListener("visibilitychange", updateToday);
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", dock);
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", updateToday);
     };
-  }, []);
+  }, [range]);
 
-  function choose(date: string) {
+  function goToday() {
+    const date = todayInJapan();
+    setToday(date);
+    choose(date, "shortcut");
+  }
+
+  function choose(date: string, source: "click" | "shortcut" = "click") {
     setNotice(groups.has(date) ? undefined : date);
-    if (date === selected) {
-      const row = strip.current!;
-      center(row, row.children[dates.indexOf(date)]);
+    if (date === selected && date === start) {
+      const button = selectedButton.current!;
+      alignDate(strip.current!, button);
+      if (source === "shortcut") button.focus({ preventScroll: true });
       return;
     }
-    target.current = date;
+    setStart(date);
     if (!dates.includes(date))
-      setDates(
-        calendarDays(addDays(date, -batch.current), 2 * batch.current + 1),
-      );
+      setDates(range(addDays(date, -batch.current), 2 * batch.current + 1));
+    selection.current = source;
     setSelected(date);
   }
 
-  function rememberPosition(day: Element) {
-    const button = strip.current!.firstElementChild!;
-    anchor.current = {
-      day,
-      top: day.getBoundingClientRect().top,
-      button,
-      left: button.getBoundingClientRect().left,
-    };
-  }
-
-  // Both axes grow together. Keep the same DOM nodes at the same viewport offsets.
-  function extend(direction: number) {
-    if (pending.current) return;
-    const count = batch.current;
-    pending.current = true;
-    if (direction < 0) {
-      if (!anchor.current) rememberPosition(list.current!.firstElementChild!);
-      setDates([...calendarDays(addDays(dates[0], -count), count), ...dates]);
-    } else {
-      setDates([
-        ...dates,
-        ...calendarDays(addDays(dates[dates.length - 1], 1), count),
-      ]);
-    }
-  }
+  const extend = useCallback(
+    (direction: number) => {
+      if (pending.current) return;
+      if (direction < 0 ? dates[0] <= first : dates[dates.length - 1] >= last)
+        return;
+      const count = batch.current;
+      pending.current = true;
+      if (direction < 0) {
+        const button = strip.current!.firstElementChild!;
+        anchor.current = { button, left: button.getBoundingClientRect().left };
+        setDates([...range(addDays(dates[0], -count), count), ...dates]);
+      } else {
+        setDates([
+          ...dates,
+          ...range(addDays(dates[dates.length - 1], 1), count),
+        ]);
+      }
+    },
+    [dates, first, last, range],
+  );
 
   const updateTodayButton = useCallback(() => {
     const row = strip.current!;
@@ -146,57 +165,84 @@ export function DayAgenda({ results }: { results: Entry[] }) {
 
   useLayoutEffect(() => {
     const row = strip.current!;
-    const body = list.current!;
-    if (dates.length === 1) return;
     pending.current = false;
     const previous = anchor.current;
+    if (!previous && row.scrollLeft === 0 && !selection.current) {
+      alignDate(row, selectedButton.current!);
+    }
     if (previous) {
-      body.scrollTop += previous.day.getBoundingClientRect().top - previous.top;
       row.scrollLeft +=
         previous.button.getBoundingClientRect().left - previous.left;
       anchor.current = undefined;
     }
-    if (target.current) {
-      const index = dates.indexOf(target.current);
-      center(row, row.children[index]);
-      body.scrollTop +=
-        body.children[index].getBoundingClientRect().top -
-        body.getBoundingClientRect().top;
-      target.current = undefined;
-    }
     const frame = requestAnimationFrame(updateTodayButton);
     return () => cancelAnimationFrame(frame);
-  }, [dates, selected, updateTodayButton]);
+  }, [dates, updateTodayButton]);
 
   useLayoutEffect(() => {
     const row = strip.current!;
-    center(row, row.querySelector('[aria-pressed="true"]')!);
-  }, [selected]);
+    const source = selection.current;
+    selection.current = undefined;
+    if (source !== "scroll") alignDate(row, selectedButton.current!);
+    if (source === "shortcut")
+      selectedButton.current!.focus({ preventScroll: true });
 
-  function scrollList() {
-    if (pending.current || target.current) return;
-    const body = list.current!;
-    const box = body.getBoundingClientRect();
-    const index = Array.from(body.children).findIndex(
-      (day) => day.getBoundingClientRect().bottom > box.top + 1,
+    const bar = row.parentElement!;
+    if (!source || !isPinned(bar)) return;
+    const day = list.current!.querySelector<HTMLElement>(
+      `[data-day="${selected}"]`,
+    )!;
+    window.scrollBy(
+      0,
+      day.getBoundingClientRect().top - bar.getBoundingClientRect().bottom,
     );
-    if (index < 0) return;
-    if (dates[index] !== selected) {
-      if (notice) rememberPosition(body.children[index]);
-      setSelected(dates[index]);
-      setNotice(undefined);
+  }, [selected, start]);
+
+  useLayoutEffect(() => {
+    const row = strip.current!;
+    const bar = row.parentElement!;
+    const body = list.current!;
+    const compact = parseFloat(
+      getComputedStyle(row).getPropertyValue("--compact-height"),
+    );
+    function scrollPage() {
+      // A direct return via the logo keeps the selected date at the start.
+      if (window.scrollY <= 0) {
+        setStart(selected);
+        return;
+      }
+      const edge = compact + bar.offsetHeight + 1;
+      for (const day of body.children) {
+        if (day.getBoundingClientRect().bottom <= edge) continue;
+        const date = day.getAttribute("data-day")!;
+        if (date !== selected) {
+          setSelected(date);
+          setNotice(undefined);
+        }
+        break;
+      }
+      if (body.getBoundingClientRect().bottom < window.innerHeight * 2)
+        extend(1);
     }
-    if (body.scrollTop < box.height / 2) extend(-1);
-    else if (
-      body.lastElementChild!.getBoundingClientRect().top <
-      box.bottom + box.height / 2
-    )
-      extend(1);
-  }
+    window.addEventListener("scroll", scrollPage, { passive: true });
+    return () => window.removeEventListener("scroll", scrollPage);
+  }, [selected, extend]);
+
   function scrollStrip() {
-    if (pending.current || target.current) return;
+    if (pending.current || selection.current) return;
     updateTodayButton();
     const row = strip.current!;
+    const firstButton = row.firstElementChild!.getBoundingClientRect();
+    const stride =
+      firstButton.width + parseFloat(getComputedStyle(row).columnGap);
+    const index = Math.round(row.scrollLeft / stride);
+    const date = dates[Math.max(0, Math.min(index, dates.length - 1))];
+    if (date !== selected) {
+      selection.current = "scroll";
+      setNotice(undefined);
+      if (date < start || !isPinned(row.parentElement!)) setStart(date);
+      setSelected(date);
+    }
     const threshold = row.clientWidth / 2;
     if (row.scrollLeft < threshold) extend(-1);
     else if (row.scrollWidth - row.clientWidth - row.scrollLeft < threshold)
@@ -204,7 +250,7 @@ export function DayAgenda({ results }: { results: Entry[] }) {
   }
 
   return (
-    <section className={styles.agenda} data-agenda="" aria-label={text.label}>
+    <section data-agenda="" aria-label={text.label}>
       <div className={styles.row}>
         <div
           className={styles.strip}
@@ -219,6 +265,9 @@ export function DayAgenda({ results }: { results: Entry[] }) {
               <button
                 type="button"
                 key={date}
+                ref={selected === date ? selectedButton : null}
+                data-past={date < today || undefined}
+                aria-current={date === today ? "date" : undefined}
                 aria-pressed={selected === date}
                 tabIndex={selected === date ? 0 : -1}
                 onKeyDown={(e) => {
@@ -236,19 +285,36 @@ export function DayAgenda({ results }: { results: Entry[] }) {
                 <b>
                   <DateTimeText language={ja} usage="monthDay" date={date} />
                 </b>
-                <DateTimeText language={ja} usage="weekday" date={date} />
+                <span>
+                  <DateTimeText language={ja} usage="weekday" date={date} />
+                </span>
                 <small>{text.count({ count })}</small>
               </button>
             );
           })}
+          {dates[dates.length - 1] === last && <EndMessage />}
         </div>
+        <YearLabels strip={strip} first={first} last={last} dates={dates} />
+        {side !== "left" &&
+          selected <= today &&
+          previousDate &&
+          previousDate < addDays(selected, -5) && (
+            <button
+              className={styles.today}
+              data-left=""
+              type="button"
+              onClick={() => choose(previousDate, "shortcut")}
+            >
+              ← {text.previous}
+            </button>
+          )}
         {side && (
           <button
             className={styles.today}
-            style={{ [side]: 0 }}
+            data-left={side === "left" ? "" : undefined}
             type="button"
             aria-label={text.goToday}
-            onClick={() => choose(todayInJapan())}
+            onClick={goToday}
           >
             {side === "left" && "← "}
             {text.today}
@@ -256,38 +322,51 @@ export function DayAgenda({ results }: { results: Entry[] }) {
           </button>
         )}
       </div>
-      <div
-        className={styles.list}
-        role="region"
-        aria-label={text.list}
-        tabIndex={0}
-        ref={list}
-        onScroll={scrollList}
-      >
-        {dates.map((date) => {
-          const entries = groups.get(date) ?? [];
-          return (
-            <section key={date} className={styles.day}>
-              <h3>
-                <DateTimeText language={ja} usage="dayHeading" date={date} />
-                <small>{text.count({ count: entries.length })}</small>
-              </h3>
-              {notice === date && <p>{text.empty}</p>}
-              {entries.map((entry) => (
-                <ResultCard key={entry.event.id} {...entry} />
-              ))}
-            </section>
-          );
-        })}
+      <div role="region" aria-label={text.list} ref={list}>
+        {dates
+          .filter((date) => date >= start)
+          .map((date) => {
+            const entries = groups.get(date) ?? [];
+            return (
+              <section key={date} data-day={date} className={styles.day}>
+                <h3>
+                  <DateTimeText language={ja} usage="dayHeading" date={date} />
+                  <small>{text.count({ count: entries.length })}</small>
+                </h3>
+                {notice === date && <p>{text.empty}</p>}
+                {entries.map((entry) => (
+                  <ResultCard
+                    finished={finished.has(entry.event.id)}
+                    key={entry.event.id}
+                    {...entry}
+                  />
+                ))}
+                {date === last && <EndMessage />}
+              </section>
+            );
+          })}
       </div>
     </section>
   );
 }
 
-function center(row: HTMLElement, button: Element) {
-  const rect = button.getBoundingClientRect();
+function EndMessage() {
+  return (
+    <p className={styles.end}>
+      {text.end.map((part) => (
+        <span key={part}>{part}</span>
+      ))}
+    </p>
+  );
+}
+
+function isPinned(bar: HTMLElement) {
+  return (
+    bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1
+  );
+}
+
+function alignDate(row: HTMLElement, button: Element) {
   row.scrollLeft +=
-    rect.left -
-    row.getBoundingClientRect().left +
-    (rect.width - row.clientWidth) / 2;
+    button.getBoundingClientRect().left - row.getBoundingClientRect().left;
 }

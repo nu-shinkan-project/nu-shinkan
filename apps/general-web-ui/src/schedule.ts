@@ -70,3 +70,10 @@ export function matchesSchedule(
   }
   return false;
 }
+
+// A missing end keeps the listing visible until the next Japanese midnight.
+export function eventCutoff({ date, endDate, end }: EventSchedule) {
+  return end
+    ? Date.parse(`${endDate ?? date}T${end}:00+09:00`)
+    : Date.parse(`${date}T24:00:00+09:00`);
+}
