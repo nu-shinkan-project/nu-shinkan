@@ -14,3 +14,7 @@
     var(--compact-height) + var(--nu-semantic-space-inline)
   );
 }
+
+.page main:has([data-agenda]) {
+  padding-bottom: 0;
+}

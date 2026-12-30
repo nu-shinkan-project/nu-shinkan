@@ -1,3 +1,4 @@
+import { groupEvents } from "../src/components/DayAgenda/days";
 import { expect, it } from "vitest";
 import { matches, suggestions } from "../src/search";
 const organizations = [
@@ -151,4 +152,28 @@ it("ignores organization-only conditions for events", () => {
       maxAnnualCost: 0,
     }),
   ).toBe(true);
+});
+
+it("counts an overnight match only on its starting date and orders by start time", () => {
+  const date = "2026-04-01";
+  const overnight = {
+    ...events[0],
+    event: {
+      ...events[0].event,
+      date,
+      start: "23:00",
+      endDate: "2026-04-02",
+      end: "02:00",
+    },
+  };
+  const early = {
+    ...events[0],
+    event: { ...events[0].event, id: "2", date, start: "09:00" },
+  };
+  expect(
+    matches(overnight, { ...filters, schedule: { weekdays: [4], ranges: [] } }),
+  ).toBe(true);
+  const days = groupEvents([overnight, early]);
+  expect([...days.keys()]).toEqual([date]);
+  expect(days.get(date)).toEqual([early, overnight]);
 });

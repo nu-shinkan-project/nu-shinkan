@@ -1,3 +1,4 @@
+import { fictionalEvents } from "./fictionalEvents.sample";
 import { fictionalOrganizations } from "./fictionalOrganizations.sample";
 import type { Listings } from "./listings";
 type Snapshot = {
@@ -66,6 +67,6 @@ export async function previousSiteSample(): Promise<Listings | null> {
   );
   return {
     organizations: [...organizations, ...fictionalOrganizations],
-    events,
+    events: [...events, ...fictionalEvents()],
   };
 }
