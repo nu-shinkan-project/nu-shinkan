@@ -1,6 +1,5 @@
 .filter {
   margin-top: var(--nu-semantic-space-inline);
-  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-border);
   border-radius: var(--nu-semantic-radius-control);
 }
 
@@ -13,6 +12,9 @@
 }
 
 .header {
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+  border-radius: inherit;
   position: relative;
   display: flex;
   padding-right: 44px;
@@ -43,38 +45,45 @@
   border-radius: inherit;
 }
 
-.trigger::after {
-  content: "";
+.trigger span {
   position: absolute;
-  right: var(--nu-semantic-space-gutter);
-  top: 50%;
-  translate: 0 -50%;
-  width: var(--nu-semantic-space-inline);
-  height: var(--nu-semantic-space-inline);
-  border: solid currentColor;
-  border-width: 0 var(--nu-semantic-stroke-strong)
-    var(--nu-semantic-stroke-strong) 0;
-  transform: rotate(45deg);
+  inset-block: 0;
+  right: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
 }
-
-.trigger[aria-expanded="true"]::after {
-  transform: rotate(225deg);
+.trigger svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.header button:focus-visible {
+  outline-color: var(--nu-semantic-color-focus);
+  outline-offset: calc(-1 * var(--nu-primitive-space-4));
 }
 
 .panel {
-  padding: var(--nu-semantic-space-inline);
+  padding: var(--nu-semantic-space-gutter) 0 0;
 }
 
 .panel button {
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
   padding: 0;
-  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-border);
   border-radius: var(--nu-semantic-radius-pill);
 }
 
 .panel button[aria-pressed="true"] {
-  background: var(--nu-component-chip-selected-background);
-  color: var(--nu-component-chip-selected-foreground);
-  border-color: currentColor;
+  background: var(--nu-component-search-selected);
+  color: var(--nu-component-search-on-selected);
 }
 
 @media (max-width: 360px) {

@@ -3,6 +3,13 @@
  */
 
 :root {
+  --nu-primitive-color-paper: #faf8f5;
+  --nu-primitive-color-warm-gray: #f5f3ef;
+  --nu-primitive-color-divider: #e8e6e1;
+  --nu-primitive-color-ink: #1a1f3a;
+  --nu-primitive-color-blue-gray: #2c3e50;
+  --nu-primitive-color-terracotta: #b45336;
+  --nu-primitive-color-terracotta-deep: #a34629;
   --nu-primitive-color-cream: #fff7df;
   --nu-primitive-color-ivory: #fffdf8;
   --nu-primitive-color-white: #ffffff;
@@ -107,25 +114,27 @@
   --nu-semantic-type-number-font-weight: var(--nu-primitive-font-weight-800);
   --nu-semantic-type-number-line-height: var(--nu-primitive-font-leading-display);
   --nu-semantic-type-display-max: var(--nu-primitive-font-size-80);
-  --nu-semantic-color-canvas: var(--nu-primitive-color-cream);
-  --nu-semantic-color-surface: var(--nu-primitive-color-ivory);
-  --nu-semantic-color-field: var(--nu-primitive-color-white);
-  --nu-semantic-color-text: var(--nu-primitive-color-navy);
+  --nu-semantic-color-canvas: var(--nu-primitive-color-paper);
+  --nu-semantic-color-surface: var(--nu-primitive-color-white);
+  --nu-semantic-color-field: var(--nu-primitive-color-warm-gray);
+  --nu-semantic-color-text: var(--nu-primitive-color-blue-gray);
   --nu-semantic-color-muted: var(--nu-primitive-color-slate);
   --nu-semantic-color-border: var(--nu-primitive-color-line);
-  --nu-semantic-color-strong-border: var(--nu-primitive-color-navy);
-  --nu-semantic-color-accent-text: var(--nu-primitive-color-coral-deep);
-  --nu-semantic-color-action: var(--nu-primitive-color-coral);
-  --nu-semantic-color-action-hover: var(--nu-primitive-color-coral-hover);
-  --nu-semantic-color-on-action: var(--nu-primitive-color-navy);
+  --nu-semantic-color-strong-border: var(--nu-primitive-color-ink);
+  --nu-semantic-color-accent-text: var(--nu-primitive-color-terracotta-deep);
+  --nu-semantic-color-action: var(--nu-primitive-color-terracotta);
+  --nu-semantic-color-action-hover: var(--nu-primitive-color-terracotta-deep);
+  --nu-semantic-color-on-action: var(--nu-primitive-color-white);
   --nu-semantic-color-focus: var(--nu-primitive-color-violet);
-  --nu-semantic-color-highlight: var(--nu-primitive-color-amber);
-  --nu-semantic-color-on-highlight: var(--nu-primitive-color-navy);
+  --nu-semantic-color-highlight: var(--nu-primitive-color-terracotta);
+  --nu-semantic-color-on-highlight: var(--nu-primitive-color-white);
   --nu-semantic-color-decoration-sky: var(--nu-primitive-color-sky);
   --nu-semantic-color-decoration-mint: var(--nu-primitive-color-mint);
   --nu-semantic-color-decoration-pink: var(--nu-primitive-color-pink);
   --nu-semantic-color-success-text: var(--nu-primitive-color-green-deep);
   --nu-semantic-color-error-text: var(--nu-primitive-color-coral-deep);
+  --nu-semantic-color-heading: var(--nu-primitive-color-ink);
+  --nu-semantic-color-divider: var(--nu-primitive-color-divider);
   --nu-component-button-primary-background: var(--nu-semantic-color-action);
   --nu-component-button-primary-hover-background: var(--nu-semantic-color-action-hover);
   --nu-component-button-primary-foreground: var(--nu-semantic-color-on-action);
@@ -137,4 +146,10 @@
   --nu-component-card-radius: var(--nu-semantic-radius-card);
   --nu-component-chip-selected-background: var(--nu-semantic-color-highlight);
   --nu-component-chip-selected-foreground: var(--nu-semantic-color-on-highlight);
+  --nu-component-search-background: var(--nu-semantic-color-action);
+  --nu-component-search-foreground: var(--nu-semantic-color-on-action);
+  --nu-component-search-control: var(--nu-semantic-color-surface);
+  --nu-component-search-control-text: var(--nu-semantic-color-heading);
+  --nu-component-search-selected: var(--nu-semantic-color-heading);
+  --nu-component-search-on-selected: var(--nu-semantic-color-surface);
 }

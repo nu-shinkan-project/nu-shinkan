@@ -1,6 +1,16 @@
 .page {
-  width: min(100% - 32px, 980px);
+  --page-width: min(100% - 32px, 980px);
+  --compact-height: 53px;
+}
+
+.page main {
+  width: var(--page-width);
   margin: auto;
   padding: var(--nu-semantic-space-panel) 0 var(--nu-semantic-space-page);
   overflow-wrap: anywhere;
+}
+.page main :focus-visible {
+  scroll-margin-top: calc(
+    var(--compact-height) + var(--nu-semantic-space-inline)
+  );
 }
