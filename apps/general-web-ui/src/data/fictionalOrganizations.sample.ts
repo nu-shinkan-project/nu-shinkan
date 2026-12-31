@@ -44,7 +44,7 @@ export const fictionalOrganizations: Organization[] = [
     description: "季節ごとに郊外で星空を観察します。",
     tags: ["天体観測"],
     category: "文化系",
-    frequency: "月1回以下",
+    frequency: "月一回未満",
     annualCost: 30000,
   },
   {

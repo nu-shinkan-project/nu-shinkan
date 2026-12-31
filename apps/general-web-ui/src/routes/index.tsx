@@ -1,4 +1,4 @@
-import { HeroBanner } from "@/components/HeroBanner/HeroBanner";
+import { MainHeader } from "@/components/MainHeader/MainHeader";
 import { SearchTabs } from "@/components/SearchTabs/SearchTabs";
 import { SearchPanel } from "@/components/SearchPanel/SearchPanel";
 import { SearchResults } from "@/components/SearchResults/SearchResults";
@@ -28,7 +28,7 @@ function MainPage() {
 
   return (
     <div className={styles.page}>
-      <HeroBanner onReturn={returnToSearch} />
+      <MainHeader onReturn={returnToSearch} />
       <main>
         {listings ? (
           <>

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import titleImage from "@/assets/title-icon.svg";
 import { ja } from "@/ja";
-import styles from "./HeroBanner.module.css";
+import styles from "./MainHeader.module.css";
 
-export function HeroBanner({ onReturn }: { onReturn: () => void }) {
+export function MainHeader({ onReturn }: { onReturn: () => void }) {
   const header = useRef<HTMLElement>(null);
   const logo = useRef<HTMLHeadingElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export function HeroBanner({ onReturn }: { onReturn: () => void }) {
   }, []);
 
   return (
-    <header ref={header} className={styles.hero}>
+    <header ref={header} className={styles.header}>
       <div className={styles.inner}>
         <h1 ref={logo}>
           <button type="button" onClick={onReturn} title={ja.backToTop}>

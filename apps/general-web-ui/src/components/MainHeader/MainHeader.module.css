@@ -1,4 +1,4 @@
-.hero {
+.header {
   --compact-width: 168px;
   --progress: 0;
   --remaining: calc(1 - var(--progress));
@@ -10,7 +10,7 @@
   clip-path: inset(0 0 var(--cut));
 }
 
-.hero::after {
+.header::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -29,13 +29,13 @@
   padding-block: 36px;
 }
 
-.hero h1 {
+.header h1 {
   transform-origin: left center;
   transform: translateY(calc(-1 * var(--progress) * var(--rise, 0px)))
     scale(calc(1 - var(--progress) * var(--shrink, 0)));
 }
 
-.hero h1 button {
+.header h1 button {
   display: block;
   width: 100%;
   padding: 0;
@@ -44,13 +44,13 @@
   cursor: pointer;
 }
 
-.hero img {
+.header img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.hero p {
+.header p {
   text-wrap: balance;
   font-size: var(--nu-semantic-type-body-font-size);
   line-height: 1.65;
@@ -58,18 +58,18 @@
   opacity: clamp(0, 1 - 6 * var(--progress), 1);
 }
 
-.hero p span {
+.header p span {
   white-space: nowrap;
 }
 
-.hero nav {
+.header nav {
   display: flex;
   justify-self: end;
   gap: var(--nu-semantic-space-stack);
   transform: translateY(calc(-1 * var(--progress) * var(--rise, 0px)));
 }
 
-.hero nav button {
+.header nav button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -88,13 +88,13 @@
   white-space: nowrap;
 }
 
-.hero nav button span {
+.header nav button span {
   overflow: hidden;
   max-height: calc(20px * var(--remaining));
   opacity: clamp(0, 1 - 2.4 * var(--progress), 1);
 }
 
-.hero svg {
+.header svg {
   width: 21px;
   height: 21px;
   flex: none;
@@ -111,35 +111,35 @@
     row-gap: var(--nu-semantic-space-gutter);
   }
 
-  .hero h1 {
+  .header h1 {
     max-width: 496px;
   }
 
-  .hero p {
+  .header p {
     grid-column: 1 / -1;
     text-align: center;
   }
 
-  .hero nav {
+  .header nav {
     grid-area: 1 / 2;
     gap: calc(12px + 16px * var(--remaining));
   }
 
-  .hero nav button {
+  .header nav button {
     flex-direction: row;
     width: auto;
     min-width: 44px;
     gap: calc(6px * var(--remaining));
   }
 
-  .hero nav button span {
+  .header nav button span {
     max-height: none;
     max-width: calc(5em * var(--remaining));
   }
 }
 
 @media (max-width: 760px) {
-  .hero {
+  .header {
     --compact-width: 144px;
   }
 }
@@ -152,16 +152,16 @@
     row-gap: var(--nu-semantic-space-stack);
   }
 
-  .hero h1 {
+  .header h1 {
     max-width: none;
   }
 
-  .hero p {
+  .header p {
     font-size: var(--nu-semantic-type-support-font-size);
     line-height: 1.5;
   }
 
-  .hero nav {
+  .header nav {
     grid-area: 3 / 1;
     /* Center the expanded links and return the compact icons to the right. */
     translate: calc((50% - 50cqw) * var(--remaining)) 0;
@@ -169,11 +169,11 @@
 }
 
 @media (max-width: 379px) {
-  .hero {
+  .header {
     --compact-width: 120px;
   }
 }
 
-.hero nav button:focus-visible {
+.header nav button:focus-visible {
   outline-offset: 0;
 }
