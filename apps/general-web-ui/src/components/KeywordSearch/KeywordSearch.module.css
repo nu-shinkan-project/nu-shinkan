@@ -27,18 +27,9 @@
   font-weight: var(--nu-semantic-type-label-font-weight);
 }
 
-.chips button,
 .popup button:is(:hover, [aria-selected="true"]) {
   background: var(--nu-component-chip-selected-background);
   color: var(--nu-component-chip-selected-foreground);
-}
-
-.popup {
-  padding: var(--nu-component-card-padding);
-  background: var(--nu-semantic-color-surface);
-  border-radius: var(--nu-component-card-radius);
-  border: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-strong-border);
 }
 
 .field {
@@ -55,8 +46,8 @@
 
 .keyword {
   width: 100%;
-  border: var(--nu-semantic-stroke-thin) solid var(--nu-component-input-border);
-  background: var(--nu-component-input-background);
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
   border-radius: var(--nu-component-input-radius);
 }
 
@@ -65,15 +56,17 @@
 }
 
 .primary {
-  background: var(--nu-component-button-primary-background);
-  color: var(--nu-component-button-primary-foreground);
+  border: 0;
   border-radius: var(--nu-component-button-primary-radius);
-  border: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-strong-border);
 }
 
+.primary,
+.chips button {
+  background: var(--nu-component-search-selected);
+  color: var(--nu-component-search-on-selected);
+}
 .primary:hover {
-  background: var(--nu-component-button-primary-hover-background);
+  text-decoration: underline;
 }
 
 .chips {
@@ -91,6 +84,10 @@
 }
 
 .popup {
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
+  border-radius: var(--nu-component-card-radius);
   position: absolute;
   top: 100%;
   width: 100%;
@@ -122,10 +119,12 @@
 
 @media (max-width: 680px) {
   .primary {
-    padding: 0 var(--nu-semantic-space-stack);
+    width: 56px;
+    justify-content: center;
+    padding: 0;
   }
 
-  .primary svg {
+  .primary span {
     display: none;
   }
 

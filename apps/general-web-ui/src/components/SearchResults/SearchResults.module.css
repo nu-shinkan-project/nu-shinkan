@@ -1,3 +1,9 @@
+.results h2,
+.card h3,
+.card h4 {
+  margin: 0;
+  color: var(--nu-semantic-color-heading);
+}
 .results {
   display: flex;
   align-items: center;
@@ -15,7 +21,9 @@
   letter-spacing: var(--nu-semantic-type-heading-letter-spacing);
 }
 
-.card h3 {
+.card h3,
+.card h4 {
+  margin: 0;
   font-family: var(--nu-semantic-type-title-font-family);
   font-size: var(--nu-semantic-type-title-font-size);
   font-weight: var(--nu-semantic-type-title-font-weight);
@@ -28,8 +36,7 @@
   padding: var(--nu-component-card-padding);
   background: var(--nu-semantic-color-surface);
   border-radius: var(--nu-component-card-radius);
-  border: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-strong-border);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
   margin-bottom: var(--nu-semantic-space-gutter);
   align-items: flex-start;
   gap: var(--nu-semantic-space-panel);
@@ -59,4 +66,31 @@
     padding: var(--nu-semantic-space-gutter);
     display: block;
   }
+}
+
+.finishedToggle {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: var(--nu-semantic-space-inline);
+  cursor: pointer;
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+.finishedToggle input {
+  margin: 0;
+  width: 1.2em;
+  height: 1.2em;
+  accent-color: var(--nu-component-search-selected);
+}
+
+.card[data-finished] {
+  position: relative;
+  background: var(--nu-semantic-color-field);
+  color: var(--nu-semantic-color-muted);
+}
+.card[data-finished] :is(strong, h4) {
+  color: inherit;
+}
+.card[data-finished] :is(strong, .time) {
+  text-decoration: line-through;
 }

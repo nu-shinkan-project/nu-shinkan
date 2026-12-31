@@ -1,0 +1,157 @@
+.strip,
+.day h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-semantic-space-inline);
+}
+.row {
+  --year-height: 28px;
+  container-type: inline-size;
+  position: sticky;
+  top: var(--compact-height);
+  z-index: 1;
+  background: var(--nu-semantic-color-canvas);
+}
+.strip {
+  --min-date: 64px;
+  overflow-anchor: none;
+  overflow-x: auto;
+  padding: calc(var(--year-height) + var(--nu-semantic-space-inline)) 0
+    var(--nu-semantic-space-inline);
+  padding-inline-end: var(--trailing-space);
+}
+.strip:has(.end) {
+  padding-inline-end: calc(100cqi - var(--date-width) - var(--trailing-space));
+}
+.end {
+  text-align: center;
+  color: var(--nu-semantic-color-muted);
+  font-size: var(--nu-semantic-type-support-font-size);
+  text-wrap: balance;
+}
+.strip .end {
+  flex: 0 0 calc(var(--trailing-space) - var(--nu-semantic-space-inline));
+  min-width: 8em;
+  font-size: var(--nu-semantic-type-label-font-size);
+  align-self: center;
+}
+.end span {
+  white-space: nowrap;
+  display: inline-block;
+}
+.day .end {
+  padding-block: var(--nu-semantic-space-gutter);
+}
+.row button {
+  background: var(--nu-semantic-color-surface);
+  border: var(--nu-semantic-stroke-thin) solid transparent;
+  border-radius: var(--nu-semantic-radius-control);
+  cursor: pointer;
+  padding: 6px 2px;
+}
+.strip button {
+  min-width: 0;
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
+  flex: 0 0 var(--date-width);
+  line-height: 1.4;
+}
+.strip button > * {
+  display: block;
+}
+.years {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--year-height);
+  pointer-events: none;
+  color: var(--nu-semantic-color-muted);
+  font-size: var(--nu-semantic-type-label-font-size);
+  font-weight: var(--nu-semantic-type-label-font-weight);
+}
+.years span:not([hidden]) {
+  transform: translateX(var(--year-left));
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nu-semantic-space-inline);
+  white-space: nowrap;
+}
+.years span:has(~ span:not([hidden])) {
+  z-index: 1;
+  background: var(--nu-semantic-color-canvas);
+}
+.years span::before,
+.years span::after {
+  content: "";
+  flex: 1;
+  height: var(--nu-semantic-stroke-thin);
+  background: var(--nu-semantic-color-divider);
+}
+.strip b {
+  white-space: nowrap;
+  font-size: var(--nu-semantic-type-title-font-size);
+}
+.row button[aria-pressed="true"] {
+  color: var(--nu-component-chip-selected-foreground);
+  background: var(--nu-component-chip-selected-background);
+  border-color: transparent;
+}
+.strip button[data-past] :is(b, span) {
+  text-decoration: line-through;
+}
+.strip button[data-past] {
+  color: var(--nu-semantic-color-muted);
+  background: var(--nu-semantic-color-field);
+}
+.strip button[data-past][aria-pressed="true"] {
+  border-color: var(--nu-semantic-color-muted);
+  box-shadow: inset 0 0 0 var(--nu-semantic-stroke-thin)
+    var(--nu-semantic-color-muted);
+}
+.row .today {
+  z-index: 2;
+  background: var(--nu-component-search-selected);
+  color: var(--nu-component-search-on-selected);
+  border-color: transparent;
+  position: absolute;
+  right: 0;
+  top: calc(var(--year-height) / 2);
+  transform: translateY(-50%);
+  font-size: var(--nu-semantic-type-support-font-size);
+  padding: var(--nu-primitive-space-4) var(--nu-semantic-space-inline);
+}
+.row .today[data-left] {
+  right: auto;
+  left: 0;
+}
+.row:has([data-left]) .years span {
+  padding-inline-start: max(0px, calc(5rem - var(--year-left)));
+  min-width: calc(3rem + max(0px, calc(5rem - var(--year-left))));
+}
+.row:has(.today:not([data-left])) .years span {
+  --year-end: calc(100cqi - 4.5rem);
+  transform: translateX(min(var(--year-left), var(--year-end) - 3rem));
+  max-width: max(3rem, var(--year-end) - var(--year-left));
+}
+.row:has(.today:not([data-left])) .years span:has(~ span:not([hidden])) {
+  max-width: calc(var(--year-end) - 3rem);
+}
+.list {
+  /* Selecting a date removes earlier days. Keep the browser from moving the page with them. */
+  overflow-anchor: none;
+}
+.day {
+  display: flow-root;
+}
+.day:last-of-type {
+  min-height: calc(100dvh - var(--compact-height) - var(--strip-height));
+}
+.day > h3 {
+  justify-content: space-between;
+  padding: var(--nu-semantic-space-stack) 0;
+  color: var(--nu-semantic-color-heading);
+  border-top: 1px solid var(--nu-semantic-color-divider);
+}
+.day p {
+  margin-bottom: var(--nu-semantic-space-gutter);
+}

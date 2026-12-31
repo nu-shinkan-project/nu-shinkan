@@ -126,7 +126,7 @@ export function KeywordSearch({
             {expanded ? ja.announce({ count: options.length }) : ""}
           </span>
         </div>
-        <button className={styles.primary} type="submit">
+        <button className={styles.primary} type="submit" aria-label={ja.search}>
           <svg
             width="20"
             height="20"
@@ -139,7 +139,7 @@ export function KeywordSearch({
             <circle cx="10" cy="10" r="7" />
             <path d="M15 15L22 22" />
           </svg>
-          {ja.search}
+          <span>{ja.search}</span>
         </button>
       </div>
       <div className={styles.chips} role="group" aria-label={ja.selected}>

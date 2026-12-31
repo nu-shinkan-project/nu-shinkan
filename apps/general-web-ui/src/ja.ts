@@ -4,8 +4,16 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 });
 
 export const ja = {
-  title: ["好きなこと、", "ここにある。"],
-  subtitle: "部活・サークルも、新歓イベントも。あなたに合う大学生活を探そう。",
+  backToTop: "ページ上部へ戻る",
+  siteName: "名大新歓まとめ",
+  favorites: "お気に入り",
+  information: "サイト案内",
+  subtitle: [
+    "部活・サークルも、",
+    "新歓イベントも。",
+    "あなたに合う",
+    "大学生活を探そう。",
+  ],
   tabs: ["イベントから探す", "部活・サークルから探す"],
   modes: "探し方",
   search: "検索",
@@ -50,7 +58,7 @@ export const ja = {
       "週2〜3回",
       "週1回",
       "月1回",
-      "月1回以下",
+      "月一回未満",
       "任意参加",
     ],
     cost: "1年間の活動費（目安）",
@@ -77,6 +85,8 @@ export const ja = {
   tagChip: ({ tag }: { tag: string }) => `# ${tag} ×`,
   organizationChip: ({ name }: { name: string }) => `${name} ×`,
   filterOrganization: "部活・サークルで絞る",
+  includeFinished: "終了済みのイベントも含む",
+  finished: "終了済み",
   empty: "条件に一致する検索結果がありません。",
   noSuggestions:
     "一致するタグ・部活・サークルはありません。Enterでキーワード検索できます。",
@@ -97,6 +107,29 @@ export const ja = {
     total: number;
   }) =>
     `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
+  agenda: {
+    label: "イベント日別一覧",
+    strip: "日付を選択（左右にスクロール）",
+    list: "日別イベント一覧",
+    today: "今日",
+    previous: "1つ前",
+    goToday: "今日へ移動",
+    end: ["これ以降は", "ありません"],
+    empty: "この日の条件に一致するイベントはありません。",
+    count: ({ count }: { count: number }) => `${count}件`,
+    choice: ({ date, count }: { date: string; count: number }) =>
+      `${date} ${count}件`,
+  },
+  year: (date: string) => `${date.slice(0, 4)}年`,
+  monthDay: (date: string) => {
+    const [, month, day] = date.split("-").map(Number);
+    return `${month}/${day}`;
+  },
+  weekday: (date: string) => weekday.format(new Date(date)),
+  dayHeading: (date: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
+  },
   eventCardDate: (date: string) => {
     const [, month, day] = date.split("-").map(Number);
     const label = weekday.format(new Date(date + "T00:00:00+09:00"));

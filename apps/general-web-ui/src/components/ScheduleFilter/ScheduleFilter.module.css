@@ -19,7 +19,6 @@
   margin-inline-start: auto;
   text-align: start;
   font-size: var(--nu-semantic-type-label-font-size);
-  color: var(--nu-semantic-color-muted);
 }
 
 @media (min-width: 680px) {
@@ -37,12 +36,7 @@
   font-size: var(--nu-semantic-type-support-font-size);
 }
 
-.mode span {
-  color: var(--nu-semantic-color-muted);
-}
-
 .mode .active {
-  color: var(--nu-semantic-color-text);
   font-weight: var(--nu-semantic-type-label-font-weight);
 }
 
@@ -50,6 +44,7 @@
   display: grid;
   align-items: center;
   width: 48px;
+  background: transparent;
   border: 0;
 }
 
@@ -62,16 +57,14 @@
 
 .mode button::before {
   height: var(--nu-semantic-space-panel);
-  background: var(--nu-component-chip-selected-background);
-  border: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-strong-border);
+  background: var(--nu-component-search-control);
 }
 
 .mode button::after {
   width: var(--nu-semantic-space-gutter);
   height: var(--nu-semantic-space-gutter);
   margin: 0 var(--nu-primitive-space-4);
-  background: var(--nu-component-chip-selected-foreground);
+  background: var(--nu-component-search-selected);
 }
 
 .mode button[aria-checked="true"]::after {
@@ -93,13 +86,13 @@
 
 .range input {
   font: inherit;
-  color: inherit;
+  border: 0;
   min-width: 0;
   min-height: 44px;
   padding: 0 var(--nu-semantic-space-inline);
-  border: var(--nu-semantic-stroke-thin) solid var(--nu-component-input-border);
   border-radius: var(--nu-component-input-radius);
-  background: var(--nu-component-input-background);
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
 }
 
 .ranges button {
@@ -107,6 +100,9 @@
 }
 
 .error {
+  background: var(--nu-component-search-control);
+  padding: var(--nu-semantic-space-inline);
+  border-radius: var(--nu-semantic-radius-control);
   grid-column: 1 / -1;
   color: var(--nu-semantic-color-error-text);
   font-size: var(--nu-semantic-type-support-font-size);

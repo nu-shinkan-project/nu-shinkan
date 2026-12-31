@@ -1,12 +1,12 @@
-import { HeroBanner } from "@/components/HeroBanner/HeroBanner";
+import { MainHeader } from "@/components/MainHeader/MainHeader";
 import { SearchTabs } from "@/components/SearchTabs/SearchTabs";
 import { SearchPanel } from "@/components/SearchPanel/SearchPanel";
 import { SearchResults } from "@/components/SearchResults/SearchResults";
 import styles from "@/MainPage.module.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ja } from "@/ja";
-import { matches, type Entry, type Filters } from "@/search";
+import type { Entry, Filters } from "@/search";
 import { loadListings, type Listings } from "@/data/listings";
 
 export const Route = createFileRoute("/")({
@@ -19,18 +19,27 @@ const empty: Filters = { keyword: "", tags: [] };
 function MainPage() {
   const listings = Route.useLoaderData();
   const [mode, setMode] = useState(0);
+  const activeTab = useRef<HTMLButtonElement>(null);
+
+  function returnToSearch() {
+    window.scrollTo({ top: 0 });
+    activeTab.current?.focus({ preventScroll: true });
+  }
+
   return (
-    <main className={styles.page}>
-      <HeroBanner />
-      {listings ? (
-        <>
-          <SearchTabs mode={mode} onChange={setMode} />
-          <Search listings={listings} key={mode} mode={mode} />
-        </>
-      ) : (
-        <p>{ja.unavailable}</p>
-      )}
-    </main>
+    <div className={styles.page}>
+      <MainHeader onReturn={returnToSearch} />
+      <main>
+        {listings ? (
+          <>
+            <SearchTabs activeTab={activeTab} mode={mode} onChange={setMode} />
+            <Search listings={listings} key={mode} mode={mode} />
+          </>
+        ) : (
+          <p>{ja.unavailable}</p>
+        )}
+      </main>
+    </div>
   );
 }
 
@@ -42,19 +51,27 @@ function Search({
   listings: Listings;
 }) {
   const [filters, setFilters] = useState(empty);
+  const [searchId, setSearchId] = useState(0);
   const entries: Entry[] = mode
     ? organizations.map((organization) => ({ organization }))
     : events;
-  const results = entries.filter((entry) => matches(entry, filters));
   return (
     <>
       <SearchPanel
         mode={mode}
         organizations={organizations}
         filters={filters}
-        setFilters={setFilters}
+        setFilters={(next) => {
+          setFilters(next);
+          setSearchId((id) => id + 1);
+        }}
       />
-      <SearchResults results={results} total={entries.length} mode={mode} />
+      <SearchResults
+        searchId={searchId}
+        entries={entries}
+        filters={filters}
+        mode={mode}
+      />
     </>
   );
 }

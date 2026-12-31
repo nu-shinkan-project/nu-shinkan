@@ -1,3 +1,4 @@
+import { groupEvents } from "../src/components/DayAgenda/days";
 import { expect, it } from "vitest";
 import { matches, suggestions } from "../src/search";
 const organizations = [
@@ -20,20 +21,18 @@ const organizations = [
     annualCost: null,
   },
 ];
-const events = [
-  {
-    organization: organizations[0],
-    event: {
-      id: "1",
-      name: "撮影",
-      description: "",
-      date: "",
-      start: "",
-      end: null,
-      place: "",
-    },
+const photoEvent = {
+  organization: organizations[0],
+  event: {
+    id: "1",
+    name: "撮影",
+    description: "",
+    date: "2026-03-24",
+    start: "13:00",
+    end: null,
+    place: "",
   },
-];
+};
 
 const filters = { keyword: "", tags: [] };
 it("matches kana, width and case variants", () => {
@@ -51,8 +50,8 @@ it("matches kana, width and case variants", () => {
   ).toBe(true);
 });
 it("searches host tags but excludes host descriptions from event searches", () => {
-  expect(matches(events[0], { ...filters, keyword: "散歩" })).toBe(true);
-  expect(matches(events[0], { ...filters, keyword: "フィルム" })).toBe(false);
+  expect(matches(photoEvent, { ...filters, keyword: "散歩" })).toBe(true);
+  expect(matches(photoEvent, { ...filters, keyword: "フィルム" })).toBe(false);
   expect(
     matches(
       { organization: organizations[0] },
@@ -66,10 +65,10 @@ it("combines tags with OR and other filters with AND", () => {
     tags: ["写真", "音楽"],
     organization: organizations[0],
   };
-  expect(events.filter((e) => matches(e, selected))).toEqual([events[0]]);
-  expect(matches(events[0], { ...selected, tags: ["音楽"] })).toBe(false);
+  expect(matches(photoEvent, selected)).toBe(true);
+  expect(matches(photoEvent, { ...selected, tags: ["音楽"] })).toBe(false);
   expect(
-    matches(events[0], { ...selected, organization: organizations[1] }),
+    matches(photoEvent, { ...selected, organization: organizations[1] }),
   ).toBe(false);
 });
 it("counts each organization and limits the two suggestion categories separately", () => {
@@ -85,24 +84,18 @@ it("counts each organization and limits the two suggestion categories separately
 });
 
 it("requires the schedule and keyword to match the same event", () => {
-  const entry = {
-    organization: organizations[0],
-    event: {
-      ...events[0].event,
-      date: "2026-03-24",
-      start: "13:00",
-      end: null,
-    },
-  };
   const schedule = {
     weekdays: [2],
     ranges: [{ start: "13:00", end: "14:00" }],
   };
   const selected = { ...filters, keyword: "撮影", schedule };
-  expect(matches(entry, selected)).toBe(true);
-  expect(matches(entry, { ...selected, keyword: "音楽" })).toBe(false);
+  expect(matches(photoEvent, selected)).toBe(true);
+  expect(matches(photoEvent, { ...selected, keyword: "音楽" })).toBe(false);
   expect(
-    matches(entry, { ...selected, schedule: { ...schedule, weekdays: [3] } }),
+    matches(photoEvent, {
+      ...selected,
+      schedule: { ...schedule, weekdays: [3] },
+    }),
   ).toBe(false);
 });
 
@@ -144,11 +137,35 @@ it("distinguishes unpublished values from optional participation and zero cost",
 
 it("ignores organization-only conditions for events", () => {
   expect(
-    matches(events[0], {
+    matches(photoEvent, {
       ...filters,
       category: "運動系",
       frequencies: ["月1回"],
       maxAnnualCost: 0,
     }),
   ).toBe(true);
+});
+
+it("counts an overnight match only on its starting date and orders by start time", () => {
+  const date = "2026-04-01";
+  const overnight = {
+    ...photoEvent,
+    event: {
+      ...photoEvent.event,
+      date,
+      start: "23:00",
+      endDate: "2026-04-02",
+      end: "02:00",
+    },
+  };
+  const early = {
+    ...photoEvent,
+    event: { ...photoEvent.event, id: "2", date, start: "09:00" },
+  };
+  expect(
+    matches(overnight, { ...filters, schedule: { weekdays: [4], ranges: [] } }),
+  ).toBe(true);
+  const days = groupEvents([overnight, early]);
+  expect([...days.keys()]).toEqual([date]);
+  expect(days.get(date)).toEqual([early, overnight]);
 });
