@@ -1,45 +1,35 @@
+import { Route as RootRoute } from "./__root";
 import { OrganizationEvents } from "@/components/OrganizationEvents/OrganizationEvents";
-import { loadListings } from "@/data/listings";
 import { text } from "@/text";
 import { OrganizationProfile } from "@/components/OrganizationProfile/OrganizationProfile";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/organizations/$organizationId")({
-  loader: async ({ params }) => {
-    const listings = await loadListings();
-    const organization = listings?.organizations.find(
-      ({ id }) => id === params.organizationId,
-    );
-    if (!organization || !listings) return null;
-
-    const events = listings.events
-      .flatMap((entry) =>
-        entry.organization.id === organization.id && entry.event
-          ? [entry.event]
-          : [],
-      )
-      .sort(
-        (a, b) =>
-          a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
-      );
-
-    return { organization, events };
-  },
   component: OrganizationPage,
 });
 
 function OrganizationPage() {
-  const data = Route.useLoaderData();
+  const listings = RootRoute.useLoaderData();
+  const { organizationId } = Route.useParams();
+  const organization = listings?.organizations.find(
+    ({ id }) => id === organizationId,
+  );
+  const events = (listings?.events ?? [])
+    .flatMap((entry) =>
+      entry.organization.id === organizationId && entry.event
+        ? [entry.event]
+        : [],
+    )
+    .sort(
+      (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
+    );
 
   return (
     <main>
-      {data ? (
+      {organization ? (
         <>
-          <OrganizationProfile organization={data.organization} />
-          <OrganizationEvents
-            name={data.organization.name}
-            events={data.events}
-          />
+          <OrganizationProfile organization={organization} />
+          <OrganizationEvents name={organization.name} events={events} />
         </>
       ) : (
         <>
