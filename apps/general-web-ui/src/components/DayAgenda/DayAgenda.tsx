@@ -44,7 +44,9 @@ export function DayAgenda({
   // down the page. Selecting one extends the page back to that date.
   const [start, setStart] = useState(selected);
   const [notice, setNotice] = useState<string>();
+  const visibleEventDates = eventDates.filter((date) => date >= start);
   const [dates, setDates] = useState([selected]);
+  const reachedEnd = dates.at(-1) === last;
   const [side, setSide] = useState<"left" | "right">();
   const strip = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -55,6 +57,7 @@ export function DayAgenda({
   const previousDate = eventDates.findLast((date) => date < selected);
   const selectedButton = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
+  const programmaticY = useRef<number | undefined>(undefined);
   const anchor = useRef<{ button: Element; left: number } | undefined>(
     undefined,
   );
@@ -189,14 +192,23 @@ export function DayAgenda({
 
     const bar = row.parentElement!;
     if (!source || !isPinned(bar)) return;
-    const day = list.current!.querySelector<HTMLElement>(
-      `[data-day="${selected}"]`,
-    )!;
+    const body = list.current!;
+    const targetDate = eventDates.find((date) => date >= selected);
+    const target =
+      body.querySelector<HTMLElement>("[data-empty-selection]") ??
+      (targetDate
+        ? body.querySelector<HTMLElement>(`[data-day="${targetDate}"]`)
+        : null) ??
+      body.lastElementChild ??
+      body;
+    const before = window.scrollY;
     window.scrollBy(
       0,
-      day.getBoundingClientRect().top - bar.getBoundingClientRect().bottom,
+      target.getBoundingClientRect().top - bar.getBoundingClientRect().bottom,
     );
-  }, [selected, start]);
+    // Keep the strip's zero-count date selected after scrolling to the next event.
+    if (window.scrollY !== before) programmaticY.current = window.scrollY;
+  }, [selected, start, eventDates]);
 
   useLayoutEffect(() => {
     const row = strip.current!;
@@ -206,18 +218,27 @@ export function DayAgenda({
       getComputedStyle(row).getPropertyValue("--compact-height"),
     );
     function scrollPage() {
+      const previousTarget = programmaticY.current;
+      programmaticY.current = undefined;
+      if (previousTarget === window.scrollY) return;
       // A direct return via the logo keeps the selected date at the start.
       if (window.scrollY <= 0) {
         setStart(selected);
         return;
       }
       const edge = compact + bar.offsetHeight + 1;
-      for (const day of body.children) {
+      for (const day of body.querySelectorAll("[data-day]")) {
         if (day.getBoundingClientRect().bottom <= edge) continue;
         const date = day.getAttribute("data-day")!;
         if (date !== selected) {
           setSelected(date);
           setNotice(undefined);
+          if (!dates.includes(date)) {
+            const count = batch.current;
+            anchor.current = undefined;
+            setDates(range(addDays(date, -count), 2 * count + 1));
+            return;
+          }
         }
         break;
       }
@@ -226,7 +247,7 @@ export function DayAgenda({
     }
     window.addEventListener("scroll", scrollPage, { passive: true });
     return () => window.removeEventListener("scroll", scrollPage);
-  }, [selected, extend]);
+  }, [selected, dates, extend, range]);
 
   function scrollStrip() {
     if (pending.current || selection.current) return;
@@ -295,7 +316,7 @@ export function DayAgenda({
               </button>
             );
           })}
-          {dates[dates.length - 1] === last && <EndMessage />}
+          {reachedEnd && <EndMessage />}
         </div>
         <YearLabels strip={strip} first={first} last={last} dates={dates} />
         {side !== "left" &&
@@ -331,32 +352,31 @@ export function DayAgenda({
         aria-label={agendaText.list}
         ref={list}
       >
-        {dates
-          .filter((date) => date >= start)
-          .map((date) => {
-            const entries = groups.get(date) ?? [];
-            return (
-              <section key={date} data-day={date} className={styles.day}>
-                <h3>
-                  <DateTimeText
-                    language={text}
-                    usage="dayHeading"
-                    date={date}
-                  />
-                  <small>{agendaText.count({ count: entries.length })}</small>
-                </h3>
-                {notice === date && <p>{agendaText.empty}</p>}
-                {entries.map((entry) => (
-                  <ResultCard
-                    finished={finished.has(entry.event.id)}
-                    key={entry.event.id}
-                    {...entry}
-                  />
-                ))}
-                {date === last && <EndMessage />}
-              </section>
-            );
-          })}
+        {notice === selected && (
+          <p data-empty-selection="" role="status">
+            {agendaText.empty}
+          </p>
+        )}
+        {visibleEventDates.map((date) => {
+          const entries = groups.get(date) ?? [];
+          return (
+            <section key={date} data-day={date} className={styles.day}>
+              <h3>
+                <DateTimeText language={text} usage="dayHeading" date={date} />
+                <small>{agendaText.count({ count: entries.length })}</small>
+              </h3>
+              {entries.map((entry) => (
+                <ResultCard
+                  finished={finished.has(entry.event.id)}
+                  key={entry.event.id}
+                  {...entry}
+                />
+              ))}
+              {reachedEnd && date === eventDates.at(-1) && <EndMessage />}
+            </section>
+          );
+        })}
+        {reachedEnd && !visibleEventDates.length && <EndMessage />}
       </div>
     </section>
   );
