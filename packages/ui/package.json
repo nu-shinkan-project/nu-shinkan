@@ -6,6 +6,7 @@
     "./fonts.css": "./src/fonts.css",
     "./light.css": "./src/light.css",
     "./dark.css": "./src/dark.css",
+    "./brand/*.svg": "./src/brand/*.svg",
     "./*": "./src/*.tsx"
   },
   "scripts": {
