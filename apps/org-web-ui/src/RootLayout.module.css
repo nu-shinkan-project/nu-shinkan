@@ -1,0 +1,12 @@
+.header {
+  padding: var(--nu-primitive-space-12) var(--nu-semantic-space-gutter);
+  background: var(--nu-semantic-color-surface);
+  border-bottom: var(--nu-semantic-stroke-thin) solid
+    var(--nu-semantic-color-border);
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: var(--nu-primitive-space-48);
+}
