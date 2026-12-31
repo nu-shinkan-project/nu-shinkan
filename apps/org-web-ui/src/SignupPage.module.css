@@ -1,0 +1,7 @@
+.page {
+  display: grid;
+  gap: var(--nu-semantic-space-panel);
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: var(--nu-semantic-space-section) var(--nu-semantic-space-gutter);
+}
