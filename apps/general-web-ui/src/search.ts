@@ -9,6 +9,11 @@ export type Organization = {
   affiliation?: "文サ連所属" | "体育会所属" | "名大祭実行委員";
   frequency: string | null;
   annualCost: number | null;
+  activityTime?: string;
+  activityPlace?: string;
+  website?: string | null;
+  instagram?: string | null;
+  x?: string | null;
 };
 export type Entry = {
   organization: Organization;

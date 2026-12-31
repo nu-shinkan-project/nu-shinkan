@@ -3,14 +3,29 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
 });
 
+const approximateYen = ({ cost }: { cost: number }) =>
+  `約${new Intl.NumberFormat("ja-JP").format(cost)}円`;
+
 export const ja = {
+  organizationProfile: {
+    about: "私たちについて",
+    links: "部活・サークルの公式リンク",
+    website: "公式サイト",
+    instagram: "Instagram",
+    x: "X",
+    frequency: "活動頻度",
+    activityTime: "活動時間",
+    annualCost: "1年間の活動費（目安）",
+    activityPlace: "活動場所",
+  },
   organizationEvents: {
     heading: "掲載イベント",
     count: ({ count }: { count: number }) => `${count}件`,
     empty: "掲載イベントはありません。",
   },
   annualActivityCost: ({ cost }: { cost: number }) =>
-    `年間活動費 約${new Intl.NumberFormat("ja-JP").format(cost)}円`,
+    `年間活動費 ${approximateYen({ cost })}`,
+  approximateYen,
   unpublished: "未掲載",
   organizationDescriptionUnavailable: "紹介文は未掲載です。",
   organizationNotFound: "部活・サークルが見つかりません",

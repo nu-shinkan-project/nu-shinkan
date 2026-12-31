@@ -12,6 +12,11 @@ type Snapshot = {
     affiliation?: Organization["affiliation"];
     freq: string | null;
     fee: number | null;
+    time: string;
+    place: string;
+    website: string | null;
+    instagram: string | null;
+    x: string | null;
   }[];
   events: {
     organizationId: string;
@@ -35,7 +40,21 @@ export async function previousSiteSample(): Promise<Listings | null> {
   if (!load) return null;
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
-    ({ id, name, desc, tags, cat, affiliation, freq, fee }) => ({
+    ({
+      id,
+      name,
+      desc,
+      tags,
+      cat,
+      affiliation,
+      freq,
+      fee,
+      time,
+      place,
+      website,
+      instagram,
+      x,
+    }) => ({
       id,
       name,
       description: desc,
@@ -44,6 +63,11 @@ export async function previousSiteSample(): Promise<Listings | null> {
       affiliation,
       frequency: freq,
       annualCost: fee,
+      activityTime: time,
+      activityPlace: place,
+      website,
+      instagram,
+      x,
     }),
   );
   const organizationsById = new Map(

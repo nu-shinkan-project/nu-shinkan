@@ -1,7 +1,7 @@
 import { OrganizationEvents } from "@/components/OrganizationEvents/OrganizationEvents";
 import { loadListings } from "@/data/listings";
 import { ja } from "@/ja";
-import styles from "@/components/OrganizationProfile/OrganizationProfile.module.css";
+import { OrganizationProfile } from "@/components/OrganizationProfile/OrganizationProfile";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/organizations/$organizationId")({
@@ -35,12 +35,7 @@ function OrganizationPage() {
     <main>
       {data ? (
         <>
-          <h1>{data.organization.name}</h1>
-          <p>{data.organization.category}</p>
-          <p className={styles.description}>
-            {data.organization.description ||
-              ja.organizationDescriptionUnavailable}
-          </p>
+          <OrganizationProfile organization={data.organization} />
           <OrganizationEvents
             name={data.organization.name}
             events={data.events}

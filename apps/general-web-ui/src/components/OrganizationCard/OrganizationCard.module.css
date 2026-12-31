@@ -74,7 +74,7 @@
 }
 
 .link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
   color: inherit;
@@ -86,6 +86,24 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.name > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(
+    var(--nu-semantic-type-label-font-size),
+    calc(100cqi / var(--name-width)),
+    var(--nu-semantic-type-title-font-size)
+  );
 }
 
 .initial {
