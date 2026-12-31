@@ -59,6 +59,13 @@ function Search({
         entries={entries}
         filters={filters}
         mode={mode}
+        onAddTag={(tag) =>
+          setFilters((current) =>
+            current.tags.includes(tag)
+              ? current
+              : { ...current, tags: [...current.tags, tag] },
+          )
+        }
       />
     </>
   );

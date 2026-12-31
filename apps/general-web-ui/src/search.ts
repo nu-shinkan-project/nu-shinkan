@@ -6,6 +6,7 @@ export type Organization = {
   description: string;
   tags: string[];
   category: string;
+  affiliation?: "文サ連所属" | "体育会所属" | "名大祭実行委員";
   frequency: string | null;
   annualCost: number | null;
 };

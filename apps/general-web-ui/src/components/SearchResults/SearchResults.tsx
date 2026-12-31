@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { eventCutoff } from "@/schedule";
 import { DayAgenda } from "@/components/DayAgenda/DayAgenda";
-import { ResultCard } from "./ResultCard";
+import { OrganizationCard } from "@/components/OrganizationCard/OrganizationCard";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
 import { matches, type Entry, type Filters } from "@/search";
@@ -10,11 +10,13 @@ export function SearchResults({
   searchId,
   entries,
   filters,
+  onAddTag,
 }: {
   mode: number;
   searchId: number;
   entries: Entry[];
   filters: Filters;
+  onAddTag: (tag: string) => void;
 }) {
   const [includeFinished, setIncludeFinished] = useState(false);
   const [now, setNow] = useState(Date.now);
@@ -76,8 +78,13 @@ export function SearchResults({
           finished={finished}
         />
       ) : (
-        results.map((entry) => (
-          <ResultCard key={entry.organization.id} {...entry} />
+        results.map(({ organization }) => (
+          <OrganizationCard
+            key={organization.id}
+            organization={organization}
+            selectedTags={filters.tags}
+            onAddTag={onAddTag}
+          />
         ))
       )}
     </section>

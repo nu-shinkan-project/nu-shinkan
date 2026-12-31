@@ -1,6 +1,7 @@
 import { fictionalEvents } from "./fictionalEvents.sample";
 import { fictionalOrganizations } from "./fictionalOrganizations.sample";
 import type { Listings } from "./listings";
+import type { Organization } from "../search";
 type Snapshot = {
   organizations: {
     id: string;
@@ -8,6 +9,7 @@ type Snapshot = {
     desc: string;
     tags: string[];
     cat: string;
+    affiliation?: Organization["affiliation"];
     freq: string | null;
     fee: number | null;
   }[];
@@ -33,12 +35,13 @@ export async function previousSiteSample(): Promise<Listings | null> {
   if (!load) return null;
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
-    ({ id, name, desc, tags, cat, freq, fee }) => ({
+    ({ id, name, desc, tags, cat, affiliation, freq, fee }) => ({
       id,
       name,
       description: desc,
       tags,
       category: cat,
+      affiliation,
       frequency: freq,
       annualCost: fee,
     }),

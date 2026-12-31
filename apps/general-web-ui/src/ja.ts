@@ -9,6 +9,8 @@ export const ja = {
     count: ({ count }: { count: number }) => `${count}件`,
     empty: "掲載イベントはありません。",
   },
+  annualActivityCost: ({ cost }: { cost: number }) =>
+    `年間活動費 約${new Intl.NumberFormat("ja-JP").format(cost)}円`,
   unpublished: "未掲載",
   organizationDescriptionUnavailable: "紹介文は未掲載です。",
   organizationNotFound: "部活・サークルが見つかりません",
