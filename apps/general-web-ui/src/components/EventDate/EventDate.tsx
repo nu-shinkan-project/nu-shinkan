@@ -1,5 +1,5 @@
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import styles from "./EventDate.module.css";
 
 export function EventDate({
@@ -12,10 +12,10 @@ export function EventDate({
   return (
     <div className={className ? `${styles.date} ${className}` : styles.date}>
       <strong>
-        <DateTimeText language={ja} usage="monthDay" date={date} />
+        <DateTimeText language={text} usage="monthDay" date={date} />
       </strong>
       <span>
-        （<DateTimeText language={ja} usage="weekday" date={date} />）
+        （<DateTimeText language={text} usage="weekday" date={date} />）
       </span>
     </div>
   );

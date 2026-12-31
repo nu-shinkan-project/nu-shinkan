@@ -7,13 +7,13 @@ import {
 } from "@/calendar";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import { ResultCard } from "@/components/SearchResults/ResultCard";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Entry } from "@/search";
 import { YearLabels } from "./YearLabels";
 import { groupEvents } from "./days";
 import styles from "./DayAgenda.module.css";
 
-const text = ja.agenda;
+const agendaText = text.agenda;
 
 export function DayAgenda({
   results,
@@ -250,12 +250,12 @@ export function DayAgenda({
   }
 
   return (
-    <section data-agenda="" aria-label={text.label}>
+    <section data-agenda="" aria-label={agendaText.label}>
       <div className={styles.row}>
         <div
           className={styles.strip}
           role="group"
-          aria-label={text.strip}
+          aria-label={agendaText.strip}
           ref={strip}
           onScroll={scrollStrip}
         >
@@ -279,16 +279,19 @@ export function DayAgenda({
                       : e.currentTarget.nextElementSibling;
                   if (next instanceof HTMLButtonElement) next.focus();
                 }}
-                aria-label={text.choice({ date: ja.dayHeading(date), count })}
+                aria-label={agendaText.choice({
+                  date: text.dayHeading(date),
+                  count,
+                })}
                 onClick={() => choose(date)}
               >
                 <b>
-                  <DateTimeText language={ja} usage="monthDay" date={date} />
+                  <DateTimeText language={text} usage="monthDay" date={date} />
                 </b>
                 <span>
-                  <DateTimeText language={ja} usage="weekday" date={date} />
+                  <DateTimeText language={text} usage="weekday" date={date} />
                 </span>
-                <small>{text.count({ count })}</small>
+                <small>{agendaText.count({ count })}</small>
               </button>
             );
           })}
@@ -305,7 +308,7 @@ export function DayAgenda({
               type="button"
               onClick={() => choose(previousDate, "shortcut")}
             >
-              ← {text.previous}
+              ← {agendaText.previous}
             </button>
           )}
         {side && (
@@ -313,11 +316,11 @@ export function DayAgenda({
             className={styles.today}
             data-left={side === "left" ? "" : undefined}
             type="button"
-            aria-label={text.goToday}
+            aria-label={agendaText.goToday}
             onClick={goToday}
           >
             {side === "left" && "← "}
-            {text.today}
+            {agendaText.today}
             {side === "right" && " →"}
           </button>
         )}
@@ -325,7 +328,7 @@ export function DayAgenda({
       <div
         className={styles.list}
         role="region"
-        aria-label={text.list}
+        aria-label={agendaText.list}
         ref={list}
       >
         {dates
@@ -335,10 +338,14 @@ export function DayAgenda({
             return (
               <section key={date} data-day={date} className={styles.day}>
                 <h3>
-                  <DateTimeText language={ja} usage="dayHeading" date={date} />
-                  <small>{text.count({ count: entries.length })}</small>
+                  <DateTimeText
+                    language={text}
+                    usage="dayHeading"
+                    date={date}
+                  />
+                  <small>{agendaText.count({ count: entries.length })}</small>
                 </h3>
-                {notice === date && <p>{text.empty}</p>}
+                {notice === date && <p>{agendaText.empty}</p>}
                 {entries.map((entry) => (
                   <ResultCard
                     finished={finished.has(entry.event.id)}
@@ -358,7 +365,7 @@ export function DayAgenda({
 function EndMessage() {
   return (
     <p className={styles.end}>
-      {text.end.map((part) => (
+      {agendaText.end.map((part) => (
         <span key={part}>{part}</span>
       ))}
     </p>

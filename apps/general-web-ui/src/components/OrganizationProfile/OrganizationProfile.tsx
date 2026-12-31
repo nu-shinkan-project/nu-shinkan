@@ -1,4 +1,4 @@
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Organization } from "@/search";
 import styles from "./OrganizationProfile.module.css";
 
@@ -18,7 +18,7 @@ export function OrganizationProfile({
 }: {
   organization: Organization;
 }) {
-  const labels = ja.organizationProfile;
+  const labels = text.organizationProfile;
   const website = officialUrl(organization.website);
   const instagram = officialUrl(organization.instagram);
   const x = officialUrl(organization.x);
@@ -29,7 +29,7 @@ export function OrganizationProfile({
       labels.annualCost,
       organization.annualCost === null
         ? null
-        : ja.approximateYen({ cost: organization.annualCost }),
+        : text.approximateYen({ cost: organization.annualCost }),
     ],
     [labels.activityPlace, organization.activityPlace],
   ] as const;
@@ -109,14 +109,15 @@ export function OrganizationProfile({
         <section aria-labelledby="organization-about">
           <h2 id="organization-about">{labels.about}</h2>
           <p className={styles.description}>
-            {organization.description || ja.organizationDescriptionUnavailable}
+            {organization.description ||
+              text.organizationDescriptionUnavailable}
           </p>
         </section>
         <dl className={styles.facts}>
           {facts.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{value || ja.unpublished}</dd>
+              <dd>{value || text.unpublished}</dd>
             </div>
           ))}
         </dl>

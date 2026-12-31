@@ -3,7 +3,7 @@ import { eventCutoff } from "@/schedule";
 import { DayAgenda } from "@/components/DayAgenda/DayAgenda";
 import { OrganizationCard } from "@/components/OrganizationCard/OrganizationCard";
 import styles from "./SearchResults.module.css";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import { matches, type Entry, type Filters } from "@/search";
 export function SearchResults({
   mode,
@@ -52,7 +52,7 @@ export function SearchResults({
     <section>
       <div className={styles.results}>
         <h2 aria-live="polite">
-          {ja.heading({
+          {text.heading({
             mode,
             count: results.length,
             total: eligible.length,
@@ -65,12 +65,12 @@ export function SearchResults({
               checked={includeFinished}
               onChange={(e) => setIncludeFinished(e.target.checked)}
             />
-            {ja.includeFinished}
+            {text.includeFinished}
           </label>
         )}
       </div>
       {!results.length ? (
-        <p role="status">{ja.empty}</p>
+        <p role="status">{text.empty}</p>
       ) : mode === 0 ? (
         <DayAgenda
           key={[searchId, includeFinished, results.length].join("-")}

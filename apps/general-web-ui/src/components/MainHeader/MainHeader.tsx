@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { CompactHeader } from "@repo/ui/CompactHeader";
 import titleImage from "@repo/ui/brand/gen-title.svg";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import styles from "./MainHeader.module.css";
 
 export function MainHeader({
@@ -16,10 +16,10 @@ export function MainHeader({
       type="button"
       className={compact ? styles.compactBrand : undefined}
       onClick={onReturn}
-      title={ja.backToTop}
+      title={text.backToTop}
     >
-      <img src={titleImage} alt={ja.siteName} width="1200" height="200" />
-      <span className="sr">{ja.backToTop}</span>
+      <img src={titleImage} alt={text.siteName} width="1200" height="200" />
+      <span className="sr">{text.backToTop}</span>
     </button>
   );
 
@@ -89,7 +89,7 @@ function ExpandedHeader({ brand }: { brand: ReactNode }) {
       <div className={styles.inner}>
         <h1 ref={logo}>{brand}</h1>
         <p>
-          {ja.subtitle.map((phrase) => (
+          {text.subtitle.map((phrase) => (
             <span key={phrase}>{phrase}</span>
           ))}
         </p>
@@ -112,24 +112,24 @@ function HeaderActions({ compact = false }: { compact?: boolean }) {
         type="button"
         className={buttonClass}
         aria-disabled="true"
-        title={ja.favorites}
+        title={text.favorites}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 21 3.7 12.6C-2 6.6 6.3 -1.1 12 5.8 17.7 -1.1 26 6.6 20.3 12.6Z" />
         </svg>
-        <span className={labelClass}>{ja.favorites}</span>
+        <span className={labelClass}>{text.favorites}</span>
       </button>
       <button
         type="button"
         className={buttonClass}
         aria-disabled="true"
-        title={ja.information}
+        title={text.information}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <path d="M12 11v5m0-9v.3" />
         </svg>
-        <span className={labelClass}>{ja.information}</span>
+        <span className={labelClass}>{text.information}</span>
       </button>
     </>
   );

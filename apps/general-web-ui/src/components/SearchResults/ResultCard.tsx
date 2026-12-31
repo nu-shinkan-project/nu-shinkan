@@ -1,7 +1,7 @@
 import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import { Link } from "@tanstack/react-router";
 import type { Entry } from "@/search";
 export function ResultCard({
@@ -17,7 +17,7 @@ export function ResultCard({
       <div className={styles.eventContent}>
         <h4>
           {event.name}
-          {finished && <span className="sr">{ja.finished}</span>}
+          {finished && <span className="sr">{text.finished}</span>}
         </h4>
         <Link
           className={styles.organizationLink}
@@ -33,7 +33,7 @@ export function ResultCard({
         <div>
           <div className={styles.time}>
             <DateTimeText
-              language={ja}
+              language={text}
               usage="eventTime"
               start={event.start}
               end={event.end}

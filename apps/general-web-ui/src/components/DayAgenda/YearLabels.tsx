@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import styles from "./DayAgenda.module.css";
 
 type Props = {
@@ -66,7 +66,7 @@ export function YearLabels({ strip, dates, first, last }: Props) {
     <div aria-hidden="true" className={styles.years} ref={labels}>
       {years.map((year) => (
         <span key={year}>
-          <DateTimeText language={ja} usage="year" date={year + "-01-01"} />
+          <DateTimeText language={text} usage="year" date={year + "-01-01"} />
         </span>
       ))}
     </div>

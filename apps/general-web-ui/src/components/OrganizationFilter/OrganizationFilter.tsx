@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Filters } from "@/search";
 import styles from "./OrganizationFilter.module.css";
 
-const labels = ja.organizationFilter;
+const labels = text.organizationFilter;
 const limits = [5000, 10000, 30000];
 
 export function OrganizationFilter({

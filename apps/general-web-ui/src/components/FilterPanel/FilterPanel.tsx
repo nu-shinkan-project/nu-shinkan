@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import styles from "./FilterPanel.module.css";
 
 export function FilterPanel({
@@ -53,7 +53,7 @@ export function FilterPanel({
           </span>
         </button>
         <button type="button" className={styles.clear} onClick={onClear}>
-          {ja.clear}
+          {text.clear}
         </button>
       </div>
       <div id={id} ref={panel} hidden={!open} className={styles.panel}>

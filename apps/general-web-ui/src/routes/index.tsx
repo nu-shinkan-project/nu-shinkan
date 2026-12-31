@@ -3,7 +3,7 @@ import { SearchPanel } from "@/components/SearchPanel/SearchPanel";
 import { SearchResults } from "@/components/SearchResults/SearchResults";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Entry, Filters } from "@/search";
 import { loadListings, type Listings } from "@/data/listings";
 
@@ -25,7 +25,7 @@ function MainPage() {
           <Search listings={listings} key={mode} mode={mode} />
         </>
       ) : (
-        <p>{ja.unavailable}</p>
+        <p>{text.unavailable}</p>
       )}
     </main>
   );

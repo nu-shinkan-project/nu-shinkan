@@ -1,6 +1,6 @@
 import { OrganizationEvents } from "@/components/OrganizationEvents/OrganizationEvents";
 import { loadListings } from "@/data/listings";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import { OrganizationProfile } from "@/components/OrganizationProfile/OrganizationProfile";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -43,8 +43,8 @@ function OrganizationPage() {
         </>
       ) : (
         <>
-          <h1>{ja.organizationNotFound}</h1>
-          <p>{ja.invalidOrganization}</p>
+          <h1>{text.organizationNotFound}</h1>
+          <p>{text.invalidOrganization}</p>
         </>
       )}
     </main>

@@ -3,7 +3,7 @@ import { OrganizationFilter } from "@/components/OrganizationFilter/Organization
 import { ScheduleFilter } from "@/components/ScheduleFilter/ScheduleFilter";
 import { KeywordSearch } from "@/components/KeywordSearch/KeywordSearch";
 import { useState } from "react";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Filters, Organization } from "@/search";
 import styles from "./SearchPanel.module.css";
 
@@ -27,7 +27,7 @@ export function SearchPanel({
   }
 
   return (
-    <div className={styles.panel} role="search" aria-label={ja.search}>
+    <div className={styles.panel} role="search" aria-label={text.search}>
       <KeywordSearch
         mode={mode}
         organizations={organizations}
@@ -36,7 +36,9 @@ export function SearchPanel({
       />
       <FilterPanel
         onClear={clearPanel}
-        label={mode === 0 ? ja.schedule.expand : ja.organizationFilter.expand}
+        label={
+          mode === 0 ? text.schedule.expand : text.organizationFilter.expand
+        }
       >
         {mode === 0 ? (
           <ScheduleFilter

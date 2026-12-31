@@ -1,8 +1,8 @@
-import type { ja } from "@/ja";
+import type { text } from "@/text";
 
 type DateUsage = "year" | "monthDay" | "weekday" | "dayHeading";
 type Props = {
-  language: Pick<typeof ja, DateUsage | "eventTime">;
+  language: Pick<typeof text, DateUsage | "eventTime">;
 } & (
   | { usage: DateUsage; date: string }
   | { usage: "eventTime"; start: string; end: string | null }

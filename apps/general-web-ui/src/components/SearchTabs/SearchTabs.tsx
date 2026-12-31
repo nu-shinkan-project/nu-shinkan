@@ -1,5 +1,5 @@
 import styles from "./SearchTabs.module.css";
-import { ja } from "@/ja";
+import { text } from "@/text";
 export function SearchTabs({
   mode,
   onChange,
@@ -12,9 +12,9 @@ export function SearchTabs({
       className={styles.tabs}
       id="search-tabs"
       role="group"
-      aria-label={ja.modes}
+      aria-label={text.modes}
     >
-      {ja.tabs.map((label, index) => (
+      {text.tabs.map((label, index) => (
         <button
           type="button"
           key={label}

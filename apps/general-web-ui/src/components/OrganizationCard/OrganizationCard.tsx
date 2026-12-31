@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import type { Organization } from "@/search";
 import styles from "./OrganizationCard.module.css";
 
@@ -34,14 +34,14 @@ export function OrganizationCard({
     0,
   );
   const badges = [category, affiliation].filter(
-    (value) => value && value !== ja.unpublished,
+    (value) => value && value !== text.unpublished,
   );
   const activity = [
     ...(placeholder ? [] : badges),
     frequency,
-    annualCost === null ? null : ja.annualActivityCost({ cost: annualCost }),
+    annualCost === null ? null : text.annualActivityCost({ cost: annualCost }),
   ]
-    .filter((value) => value && value !== ja.unpublished)
+    .filter((value) => value && value !== text.unpublished)
     .join("　");
 
   return (
@@ -97,7 +97,7 @@ export function OrganizationCard({
                   aria-pressed={selectedTags.includes(tag)}
                   onClick={() => onAddTag(tag)}
                 >
-                  {ja.tagLabel({ tag })}
+                  {text.tagLabel({ tag })}
                 </button>
               ))}
             </div>

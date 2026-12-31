@@ -1,4 +1,4 @@
-import { ja } from "@/ja";
+import { text } from "@/text";
 import { useId, useRef, useState } from "react";
 import {
   resolveTimeRange,
@@ -8,7 +8,7 @@ import {
 } from "@/schedule";
 import styles from "./ScheduleFilter.module.css";
 
-const labels = ja.schedule;
+const labels = text.schedule;
 const periods = Object.keys(timetable) as (keyof typeof timetable)[];
 
 function toggle<T>(selected: T[], value: T) {
