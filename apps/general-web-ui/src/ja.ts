@@ -43,7 +43,14 @@ export const ja = {
   tabs: ["イベントから探す", "部活・サークルから探す"],
   modes: "探し方",
   search: "検索",
+  filterSummary: {
+    activeConditions: "適用中の絞り込み条件",
+    condition: ({ label, value }: { label: string; value: string }) =>
+      `${label}：${value}`,
+  },
   schedule: {
+    weekdaySummary: "曜日",
+    timeSummary: "時間帯",
     expand: "日程を指定する",
     weekdaysLabel: "曜日を選択",
     weekdays: ["日", "月", "火", "水", "木", "金", "土"],
@@ -78,6 +85,9 @@ export const ja = {
     category: "カテゴリ",
     all: "全て",
     categories: ["文化系", "運動系", "その他"],
+    affiliation: "所属",
+    affiliations: ["文サ連所属", "体育会所属", "名大祭実行委員"] as const,
+    frequencySummary: "活動頻度",
     frequency: "活動頻度（複数選択可）",
     frequencies: [
       "週4回以上",

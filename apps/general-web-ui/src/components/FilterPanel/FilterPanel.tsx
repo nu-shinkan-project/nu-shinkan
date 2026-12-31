@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { FilterChevron } from "@/components/FilterChevron/FilterChevron";
 import { text } from "@/text";
 import styles from "./FilterPanel.module.css";
 
@@ -6,10 +7,12 @@ export function FilterPanel({
   label,
   onClear,
   children,
+  summary,
 }: {
   label: string;
   onClear: () => void;
   children: ReactNode;
+  summary?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -47,15 +50,14 @@ export function FilterPanel({
         >
           {label}
           <span aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
+            <FilterChevron />
           </span>
         </button>
         <button type="button" className={styles.clear} onClick={onClear}>
           {text.clear}
         </button>
       </div>
+      {!open && summary}
       <div id={id} ref={panel} hidden={!open} className={styles.panel}>
         {children}
       </div>

@@ -30,6 +30,7 @@ export type Filters = {
   organization?: Organization;
   schedule?: Schedule;
   category?: string;
+  affiliation?: Organization["affiliation"];
   frequencies?: string[];
   maxAnnualCost?: number;
 };
@@ -54,8 +55,10 @@ export function matches({ organization, event }: Entry, filters: Filters) {
   if (event && filters.schedule && !matchesSchedule(event, filters.schedule))
     return false;
   if (!event) {
-    const { category, frequencies, maxAnnualCost } = filters;
+    const { category, affiliation, frequencies, maxAnnualCost } = filters;
     if (category !== undefined && organization.category !== category)
+      return false;
+    if (affiliation !== undefined && organization.affiliation !== affiliation)
       return false;
     if (
       frequencies?.length &&

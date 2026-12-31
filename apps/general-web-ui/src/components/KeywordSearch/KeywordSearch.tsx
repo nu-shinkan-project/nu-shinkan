@@ -1,3 +1,4 @@
+import chipStyles from "@/components/SearchPanel/SearchChip.module.css";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
 import { text } from "@/text";
@@ -151,6 +152,7 @@ export function KeywordSearch({
           <button
             key={tag}
             type="button"
+            className={chipStyles.chip}
             aria-label={text.removeTag({ name: tag })}
             onClick={() =>
               setFilters({
@@ -165,6 +167,7 @@ export function KeywordSearch({
         {filters.organization && (
           <button
             type="button"
+            className={chipStyles.chip}
             aria-label={text.removeOrganization({
               name: filters.organization.name,
             })}

@@ -16,12 +16,92 @@
   border-radius: var(--nu-component-input-radius);
 }
 
-.fields select,
-.choices {
+.classification {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nu-semantic-space-inline);
+}
+
+.dropdown {
+  min-width: 0;
+}
+
+.control {
+  display: block;
+  position: relative;
   margin-top: var(--nu-semantic-space-inline);
 }
 
+.control select {
+  appearance: none;
+  align-items: center;
+  padding-inline-end: 44px;
+  cursor: pointer;
+}
+
+.classification select {
+  padding-inline-end: 32px;
+  white-space: nowrap;
+}
+
+.control svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  color: var(--nu-component-search-control-text);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.classification .control svg {
+  inset-inline-end: 4px;
+}
+
+@media (max-width: 480px) {
+  .classification select {
+    font-size: var(--nu-semantic-type-support-font-size);
+  }
+}
+
+@media (max-width: 340px) {
+  .classification select {
+    font-size: var(--nu-semantic-type-label-font-size);
+  }
+}
+
+.control select:open + svg {
+  transform: rotate(180deg);
+}
+
+@supports (appearance: base-select) {
+  .control select,
+  .control select::picker(select) {
+    appearance: base-select;
+  }
+
+  .control select::picker-icon {
+    display: none;
+  }
+
+  .control select::picker(select) {
+    margin-top: var(--nu-primitive-space-4);
+    border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-border);
+    border-radius: var(--nu-component-input-radius);
+    background: var(--nu-component-search-control);
+    color: var(--nu-component-search-control-text);
+  }
+
+  .control option {
+    padding: var(--nu-semantic-space-inline) var(--nu-semantic-space-stack);
+  }
+
+  .control option:is(:hover, :focus-visible) {
+    background: var(--nu-semantic-color-field);
+  }
+}
+
 .choices {
+  margin-top: var(--nu-semantic-space-inline);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--nu-semantic-space-inline);
