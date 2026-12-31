@@ -25,6 +25,8 @@
 
 ## 2. ページ
 
+全ページの上部にC01 MainHeaderを表示する。メインページ以外では初めから縮小した状態で表示する。
+
 組織詳細とお気に入りでは、ページ間の移動にC20 FloatingNavigation、イベントの詳細表示にC13 EventModalを使う。
 
 ### P01 MainPage：メインページ
@@ -37,10 +39,9 @@ C01 MainHeaderの下にC02 SearchTabs、C03 SearchPanel、C07 ResultHeading、�
 
 **画面構成（上から順）**
 
-1. メインページへ戻るリンク
-2. C18 OrganizationProfile
-3. 掲載イベントの見出し、件数、C12 EventViewSwitch
-4. C10 EventListItemのリスト、またはC11 MonthCalendar
+1. C18 OrganizationProfile
+2. 掲載イベントの見出し、件数、C12 EventViewSwitch
+3. C10 EventListItemのリスト、またはC11 MonthCalendar
 
 **ページを開くときの表示**
 
@@ -60,7 +61,7 @@ C01 MainHeaderの下にC02 SearchTabs、C03 SearchPanel、C07 ResultHeading、�
 
 **画面構成（上から順）**
 
-1. メインページへ戻るリンクとページ見出し
+1. ページ見出し
 2. イベントの見出し、登録数、C12 EventViewSwitch
 3. C10 EventListItemのリスト、またはC11 MonthCalendar
 4. 組織の見出し、登録数、C15 OrganizationCardの縦リスト
@@ -79,13 +80,13 @@ C01 MainHeaderの下にC02 SearchTabs、C03 SearchPanel、C07 ResultHeading、�
 
 ### P04 InformationPage：案内ページ
 
-メインページへ戻るリンクの下にC22 InformationSectionを置く。問い合わせ先はメールリンクとし、表示アドレスと送信先を一致させる。
+C01の下にC22 InformationSectionを置く。問い合わせ先はメールリンクとし、表示アドレスと送信先を一致させる。
 
 ## 3. コンポーネント
 
 ### C01 MainHeader：メインページのヘッダー
 
-サイト名画像と補足文、P03・P04へのナビゲーションを画面幅に合わせて配置する。下へスクロールするとヘッダーが縮小し、画像とアイコンだけが上部に残る。サイト名画像を押すと、検索条件と選択日を保ってページ上部へ戻り、選択中のタブにフォーカスを移す。文言はMAIN-01に従う。
+サイト名画像と補足文、P03・P04へのナビゲーションを画面幅に合わせて配置する。下へスクロールするとヘッダーが縮小し、画像とアイコンだけが上部に残る。サイト名画像を押すと、検索条件と選択日を保ってページ上部へ戻り、選択中のタブにフォーカスを移す。他のページではメインページの検索へ移動する。文言はMAIN-01に従う。
 
 ### C02 SearchTabs：検索対象の切り替え
 
@@ -131,13 +132,13 @@ C01 MainHeaderの下にC02 SearchTabs、C03 SearchPanel、C07 ResultHeading、�
 
 **表示内容**
 
-- 日付・曜日、主催組織のアイコン、イベント名
+- 日付・曜日、イベント名
 - 説明、開始・終了時刻、開催場所
-- 主催組織のリンク、C19 FavoriteButton
+- 主催組織のアイコンと組織名のリンク、C19 FavoriteButton
 
 イベントの説明は最大1行まで表示する。終了済みのカードは落ち着いた色で表示し、日付と時刻にだけ取り消し線を引く。
 
-組織アイコンはイベント名の左に置く。時刻と場所は別の行に表示する。
+組織アイコンは主催組織名の左に置き、組織名に矢印は添えない。時刻と場所は別の行に表示する。
 
 **操作**
 
@@ -262,11 +263,11 @@ URLが掲載されている場合は、指定されたリンク名で表示す�
 
 ### C16 OrganizationIcon：組織アイコン
 
-組織を識別するアイコン画像（WebP）を1枚表示する。同じ組織には同じ画像を使う。画像が未登録、または表示できない場合は、その組織の頭文字や略称を表示する。
+組織を識別するアイコン画像（WebP）を1枚表示する。同じ組織には同じ画像を使う。画像が未登録、または表示できない場合は、組織名の最初の1文字を表示する。
 
-### C17 OrganizationHeaderImage：組織のヒーロー画像
+### C17 OrganizationHeaderImage：組織のヘッダー画像
 
-組織の活動写真として、最大1枚のヒーロー画像（WebP）を表示する。OrganizationCardとOrganizationProfileで同じ画像を使用する。
+組織の活動写真として、最大1枚のヘッダー画像（WebP）を表示する。OrganizationCardとOrganizationProfileで同じ画像を使用する。
 
 ### C18 OrganizationProfile：組織の詳細情報
 

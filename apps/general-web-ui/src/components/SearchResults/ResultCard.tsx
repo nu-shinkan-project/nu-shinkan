@@ -1,6 +1,7 @@
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
+import { Link } from "@tanstack/react-router";
 import type { Entry } from "@/search";
 export function ResultCard({
   organization,
@@ -23,7 +24,18 @@ export function ResultCard({
         ) : (
           <h3>{organization.name}</h3>
         )}
-        {event && <b>{organization.name}</b>}
+        {event && (
+          <Link
+            className={styles.organizationLink}
+            to="/organizations/$organizationId"
+            params={{ organizationId: organization.id }}
+          >
+            <span className={styles.organizationInitial} aria-hidden="true">
+              {Array.from(organization.name)[0]}
+            </span>
+            <span>{organization.name}</span>
+          </Link>
+        )}
         <p>{event?.description ?? organization.description}</p>
         {event ? (
           <div>

@@ -4,6 +4,9 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 });
 
 export const ja = {
+  organizationDescriptionUnavailable: "紹介文は未掲載です。",
+  organizationNotFound: "部活・サークルが見つかりません",
+  invalidOrganization: "部活・サークルの指定が正しくありません。",
   backToTop: "ページ上部へ戻る",
   siteName: "名大新歓まとめ",
   favorites: "お気に入り",

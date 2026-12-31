@@ -3,12 +3,19 @@ import titleImage from "@/assets/title-icon.svg";
 import { ja } from "@/ja";
 import styles from "./MainHeader.module.css";
 
-export function MainHeader({ onReturn }: { onReturn: () => void }) {
+export function MainHeader({
+  compact,
+  onReturn,
+}: {
+  compact: boolean;
+  onReturn: () => void;
+}) {
   const header = useRef<HTMLElement>(null);
   const logo = useRef<HTMLHeadingElement>(null);
   const navigation = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
+    if (compact) return;
     const bar = header.current;
     const title = logo.current;
     const nav = navigation.current;
@@ -26,7 +33,7 @@ export function MainHeader({ onReturn }: { onReturn: () => void }) {
         : Math.min(1, Math.max(0, window.scrollY / distance));
       if (progress === previous) return;
       previous = progress;
-      bar.style.setProperty("--progress", String(progress));
+      bar.style.setProperty("--scroll-progress", String(progress));
     };
 
     const measure = () => {
@@ -55,10 +62,14 @@ export function MainHeader({ onReturn }: { onReturn: () => void }) {
       window.removeEventListener("scroll", scroll);
       motion.removeEventListener("change", measure);
     };
-  }, []);
+  }, [compact]);
 
   return (
-    <header ref={header} className={styles.header}>
+    <header
+      ref={header}
+      className={styles.header}
+      data-compact={compact || undefined}
+    >
       <div className={styles.inner}>
         <h1 ref={logo}>
           <button type="button" onClick={onReturn} title={ja.backToTop}>
@@ -66,11 +77,13 @@ export function MainHeader({ onReturn }: { onReturn: () => void }) {
             <span className="sr">{ja.backToTop}</span>
           </button>
         </h1>
-        <p>
-          {ja.subtitle.map((phrase) => (
-            <span key={phrase}>{phrase}</span>
-          ))}
-        </p>
+        {!compact && (
+          <p>
+            {ja.subtitle.map((phrase) => (
+              <span key={phrase}>{phrase}</span>
+            ))}
+          </p>
+        )}
         {/* Enable these destinations when P03 and P04 are available. */}
         <nav ref={navigation}>
           <button type="button" aria-disabled="true" title={ja.favorites}>

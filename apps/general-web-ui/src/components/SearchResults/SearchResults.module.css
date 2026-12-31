@@ -94,3 +94,28 @@
 .card[data-finished] :is(strong, .time) {
   text-decoration: line-through;
 }
+
+.organizationLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nu-semantic-space-inline);
+  color: var(--nu-semantic-color-accent-text);
+  font-weight: var(--nu-semantic-type-title-font-weight);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.organizationLink > :last-child {
+  text-decoration: underline;
+}
+
+.organizationInitial {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.5em;
+  height: 1.5em;
+  line-height: 1;
+  border-radius: var(--nu-semantic-radius-small);
+  background: var(--nu-semantic-color-field);
+  color: var(--nu-semantic-color-heading);
+}

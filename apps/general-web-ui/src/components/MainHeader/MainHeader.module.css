@@ -1,6 +1,6 @@
 .header {
   --compact-width: 168px;
-  --progress: 0;
+  --progress: var(--scroll-progress, 0);
   --remaining: calc(1 - var(--progress));
   --cut: calc(var(--progress) * var(--distance, 0px));
   position: sticky;
@@ -176,4 +176,27 @@
 
 .header nav button:focus-visible {
   outline-offset: 0;
+}
+
+.header[data-compact] {
+  --progress: 1;
+  --cut: 0px;
+}
+
+.header[data-compact] .inner {
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: var(--compact-height);
+  gap: var(--nu-semantic-space-inline);
+  padding: 0;
+}
+
+.header[data-compact] h1 {
+  width: min(100%, var(--compact-width));
+  transform: none;
+}
+
+.header[data-compact] nav {
+  grid-area: 1 / 2;
+  transform: none;
+  translate: none;
 }
