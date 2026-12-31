@@ -1,3 +1,4 @@
+import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
 import { ja } from "@/ja";
@@ -10,12 +11,8 @@ export function ResultCard({
 }: Entry & { finished?: boolean }) {
   return (
     <article className={styles.card} data-finished={finished || undefined}>
-      {event && (
-        <strong>
-          <DateTimeText language={ja} usage="eventCardDate" date={event.date} />
-        </strong>
-      )}
-      <div>
+      {event && <EventDate date={event.date} className={styles.date} />}
+      <div className={event ? styles.eventContent : undefined}>
         {event ? (
           <h4>
             {event.name}

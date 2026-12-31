@@ -51,20 +51,26 @@
   margin: var(--nu-semantic-space-inline) 0;
 }
 
-.card strong {
-  color: var(--nu-semantic-color-accent-text);
-  white-space: nowrap;
-  font-family: var(--nu-semantic-type-title-font-family);
-  font-size: var(--nu-semantic-type-title-font-size);
-  font-weight: var(--nu-semantic-type-title-font-weight);
-  line-height: var(--nu-semantic-type-title-line-height);
-  letter-spacing: var(--nu-semantic-type-title-letter-spacing);
+.date {
+  flex: 0 0 4em;
+}
+
+.eventContent {
+  min-width: 0;
 }
 
 @media (max-width: 680px) {
   .card {
     padding: var(--nu-semantic-space-gutter);
+    gap: var(--nu-semantic-space-inline);
+  }
+
+  .card:not(:has(.date)) {
     display: block;
+  }
+
+  .card h4 {
+    font-size: var(--nu-semantic-type-body-font-size);
   }
 }
 
@@ -88,10 +94,10 @@
   background: var(--nu-semantic-color-field);
   color: var(--nu-semantic-color-muted);
 }
-.card[data-finished] :is(strong, h4) {
+.card[data-finished] :is(.date, h4) {
   color: inherit;
 }
-.card[data-finished] :is(strong, .time) {
+.card[data-finished] :is(.date, .time) {
   text-decoration: line-through;
 }
 

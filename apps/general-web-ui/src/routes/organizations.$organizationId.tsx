@@ -1,3 +1,4 @@
+import { OrganizationEvents } from "@/components/OrganizationEvents/OrganizationEvents";
 import { loadListings } from "@/data/listings";
 import { ja } from "@/ja";
 import styles from "@/components/OrganizationProfile/OrganizationProfile.module.css";
@@ -6,25 +7,44 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/organizations/$organizationId")({
   loader: async ({ params }) => {
     const listings = await loadListings();
-    return listings?.organizations.find(
+    const organization = listings?.organizations.find(
       ({ id }) => id === params.organizationId,
     );
+    if (!organization || !listings) return null;
+
+    const events = listings.events
+      .flatMap((entry) =>
+        entry.organization.id === organization.id && entry.event
+          ? [entry.event]
+          : [],
+      )
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
+      );
+
+    return { organization, events };
   },
   component: OrganizationPage,
 });
 
 function OrganizationPage() {
-  const organization = Route.useLoaderData();
+  const data = Route.useLoaderData();
 
   return (
     <main>
-      {organization ? (
+      {data ? (
         <>
-          <h1>{organization.name}</h1>
-          <p>{organization.category}</p>
+          <h1>{data.organization.name}</h1>
+          <p>{data.organization.category}</p>
           <p className={styles.description}>
-            {organization.description || ja.organizationDescriptionUnavailable}
+            {data.organization.description ||
+              ja.organizationDescriptionUnavailable}
           </p>
+          <OrganizationEvents
+            name={data.organization.name}
+            events={data.events}
+          />
         </>
       ) : (
         <>

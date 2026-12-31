@@ -4,6 +4,12 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 });
 
 export const ja = {
+  organizationEvents: {
+    heading: "掲載イベント",
+    count: ({ count }: { count: number }) => `${count}件`,
+    empty: "掲載イベントはありません。",
+  },
+  unpublished: "未掲載",
   organizationDescriptionUnavailable: "紹介文は未掲載です。",
   organizationNotFound: "部活・サークルが見つかりません",
   invalidOrganization: "部活・サークルの指定が正しくありません。",
@@ -132,11 +138,6 @@ export const ja = {
   dayHeading: (date: string) => {
     const [year, month, day] = date.split("-").map(Number);
     return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
-  },
-  eventCardDate: (date: string) => {
-    const [, month, day] = date.split("-").map(Number);
-    const label = weekday.format(new Date(date + "T00:00:00+09:00"));
-    return `${month}/${day} (${label})`;
   },
   eventTime: ({ start, end }: { start: string; end: string | null }) =>
     `${start}〜${end ?? ""}`,
