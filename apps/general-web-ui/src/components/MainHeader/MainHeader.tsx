@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from "react";
-import titleImage from "@/assets/title-icon.svg";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { CompactHeader } from "@repo/ui/CompactHeader";
+import titleImage from "@repo/ui/brand/gen-title.svg";
 import { ja } from "@/ja";
 import styles from "./MainHeader.module.css";
 
@@ -10,12 +11,31 @@ export function MainHeader({
   compact: boolean;
   onReturn: () => void;
 }) {
+  const brand = (
+    <button
+      type="button"
+      className={compact ? styles.compactBrand : undefined}
+      onClick={onReturn}
+      title={ja.backToTop}
+    >
+      <img src={titleImage} alt={ja.siteName} width="1200" height="200" />
+      <span className="sr">{ja.backToTop}</span>
+    </button>
+  );
+
+  return compact ? (
+    <CompactHeader brand={brand} actions={<HeaderActions compact />} />
+  ) : (
+    <ExpandedHeader brand={brand} />
+  );
+}
+
+function ExpandedHeader({ brand }: { brand: ReactNode }) {
   const header = useRef<HTMLElement>(null);
   const logo = useRef<HTMLHeadingElement>(null);
   const navigation = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    if (compact) return;
     const bar = header.current;
     const title = logo.current;
     const nav = navigation.current;
@@ -62,45 +82,55 @@ export function MainHeader({
       window.removeEventListener("scroll", scroll);
       motion.removeEventListener("change", measure);
     };
-  }, [compact]);
+  }, []);
 
   return (
-    <header
-      ref={header}
-      className={styles.header}
-      data-compact={compact || undefined}
-    >
+    <header ref={header} className={styles.header}>
       <div className={styles.inner}>
-        <h1 ref={logo}>
-          <button type="button" onClick={onReturn} title={ja.backToTop}>
-            <img src={titleImage} alt={ja.siteName} width="1200" height="200" />
-            <span className="sr">{ja.backToTop}</span>
-          </button>
-        </h1>
-        {!compact && (
-          <p>
-            {ja.subtitle.map((phrase) => (
-              <span key={phrase}>{phrase}</span>
-            ))}
-          </p>
-        )}
-        {/* Enable these destinations when P03 and P04 are available. */}
+        <h1 ref={logo}>{brand}</h1>
+        <p>
+          {ja.subtitle.map((phrase) => (
+            <span key={phrase}>{phrase}</span>
+          ))}
+        </p>
         <nav ref={navigation}>
-          <button type="button" aria-disabled="true" title={ja.favorites}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21 3.7 12.6C-2 6.6 6.3 -1.1 12 5.8 17.7 -1.1 26 6.6 20.3 12.6Z" />
-            </svg>
-            <span>{ja.favorites}</span>
-          </button>
-          <button type="button" aria-disabled="true" title={ja.information}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5" />
-              <path d="M12 11v5m0-9v.3" />
-            </svg>
-            <span>{ja.information}</span>
-          </button>
+          <HeaderActions />
         </nav>
       </div>
     </header>
+  );
+}
+
+function HeaderActions({ compact = false }: { compact?: boolean }) {
+  const buttonClass = compact ? styles.compactAction : undefined;
+  const labelClass = compact ? "sr" : undefined;
+
+  // Enable these destinations when P03 and P04 are available.
+  return (
+    <>
+      <button
+        type="button"
+        className={buttonClass}
+        aria-disabled="true"
+        title={ja.favorites}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21 3.7 12.6C-2 6.6 6.3 -1.1 12 5.8 17.7 -1.1 26 6.6 20.3 12.6Z" />
+        </svg>
+        <span className={labelClass}>{ja.favorites}</span>
+      </button>
+      <button
+        type="button"
+        className={buttonClass}
+        aria-disabled="true"
+        title={ja.information}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M12 11v5m0-9v.3" />
+        </svg>
+        <span className={labelClass}>{ja.information}</span>
+      </button>
+    </>
   );
 }
