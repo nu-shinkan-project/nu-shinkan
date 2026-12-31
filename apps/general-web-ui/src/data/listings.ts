@@ -6,9 +6,14 @@ export type Listings = {
 };
 
 // Replace this loader with the API client when listings are available.
-// Never fall back to historical records in production.
 export async function loadListings(): Promise<Listings | null> {
-  if (!import.meta.env.DEV) return null;
-  const { previousSiteSample } = await import("./previousSiteSample");
-  return previousSiteSample();
+  if (import.meta.env.DEV) {
+    const { previousSiteSample } = await import("./previousSiteSample");
+    return previousSiteSample();
+  }
+  if (import.meta.env.VITE_DEPLOY_CHANNEL === "preview") {
+    const { fictionalListings } = await import("./fictionalListings.sample");
+    return fictionalListings();
+  }
+  return null;
 }
