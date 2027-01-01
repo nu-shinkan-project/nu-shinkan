@@ -1,0 +1,10 @@
+.date {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  color: var(--nu-semantic-color-accent-text);
+}
+
+.date strong {
+  font-size: var(--nu-semantic-type-title-font-size);
+}

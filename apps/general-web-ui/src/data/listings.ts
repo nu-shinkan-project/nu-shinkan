@@ -5,10 +5,20 @@ export type Listings = {
   events: Entry[];
 };
 
-// Replace this loader with the API client when listings are available.
-// Never fall back to historical records in production.
+type FixtureLoader = () => Listings | Promise<Listings>;
+
 export async function loadListings(): Promise<Listings | null> {
-  if (!import.meta.env.DEV) return null;
-  const { previousSiteSample } = await import("./previousSiteSample");
-  return previousSiteSample();
+  // Exact globs keep the fixture directory optional and let Vite exclude it
+  // from builds for channels that use the live data source.
+  const fixture = import.meta.env.DEV
+    ? import.meta.glob<FixtureLoader>("./fixtures/development.ts", {
+        import: "loadFixtureListings",
+      })["./fixtures/development.ts"]
+    : import.meta.env.VITE_DEPLOY_CHANNEL === "preview"
+      ? import.meta.glob<FixtureLoader>("./fixtures/preview.ts", {
+          import: "loadFixtureListings",
+        })["./fixtures/preview.ts"]
+      : undefined;
+  if (!fixture) return null;
+  return (await fixture())();
 }

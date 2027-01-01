@@ -1,0 +1,116 @@
+.profile {
+  overflow: hidden;
+  border-radius: var(--nu-component-card-radius);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
+  background: var(--nu-semantic-color-surface);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: clamp(140px, 32vw, 280px);
+  object-fit: cover;
+}
+
+.content {
+  display: grid;
+  gap: var(--nu-semantic-space-panel);
+  padding: var(--nu-component-card-padding);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-semantic-space-gutter);
+  color: var(--nu-semantic-color-heading);
+}
+
+.titleText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title h1, .content h2 {
+  color: var(--nu-semantic-color-heading);
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5em;
+  height: 2.5em;
+  border-radius: var(--nu-semantic-radius-small);
+  background: var(--nu-semantic-color-field);
+  font-size: var(--nu-semantic-type-title-font-size);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-semantic-space-inline);
+}
+
+.links a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--nu-semantic-color-heading);
+  border-radius: var(--nu-semantic-radius-control);
+  text-decoration: none;
+}
+
+.links .website {
+  padding-inline: var(--nu-semantic-space-gutter);
+  background: var(--nu-component-button-primary-background);
+  color: var(--nu-component-button-primary-foreground);
+}
+
+.links .website:hover {
+  background: var(--nu-component-button-primary-hover-background);
+}
+
+.social {
+  inline-size: 44px;
+}
+
+.links .social {
+  color: white;
+}
+
+.instagram {
+  background: linear-gradient(135deg, #833ab4, #c13584 50%, #bd450d);
+}
+
+.x {
+  background: black;
+}
+
+.social svg {
+  width: 28px;
+  height: 28px;
+}
+
+.description, .facts dd {
+  white-space: pre-wrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--nu-semantic-space-gutter);
+  margin: 0;
+}
+
+.facts div {
+  border-top: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
+  padding-top: var(--nu-semantic-space-inline);
+}
+
+.facts dt {
+  font-weight: var(--nu-semantic-type-label-font-weight);
+  color: var(--nu-semantic-color-heading);
+}
+
+.facts dd {
+  margin: 0;
+}

@@ -83,10 +83,11 @@ export function assemblePackage(
   const dotenv =
     source.dotenv === undefined
       ? undefined
-      : Dotenv.fromVariables(
-          resolve(source.path, ".env.production"),
-          variables(source.dotenv),
-        );
+      : Dotenv.fromVariables(resolve(source.path, ".env.production"), {
+          ...variables(source.dotenv),
+          // Preview uses the staging profile, so the frontend needs the actual channel.
+          DEPLOY_CHANNEL: policy.channel,
+        });
   return {
     source,
     wrangler,

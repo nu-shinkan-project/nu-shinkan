@@ -3,7 +3,33 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
 });
 
+const approximateYen = ({ cost }: { cost: number }) =>
+  `約${new Intl.NumberFormat("ja-JP").format(cost)}円`;
+
 export const ja = {
+  organizationProfile: {
+    about: "私たちについて",
+    links: "部活・サークルの公式リンク",
+    website: "公式サイト",
+    instagram: "Instagram",
+    x: "X",
+    frequency: "活動頻度",
+    activityTime: "活動時間",
+    annualCost: "1年間の活動費（目安）",
+    activityPlace: "活動場所",
+  },
+  organizationEvents: {
+    heading: "掲載イベント",
+    count: ({ count }: { count: number }) => `${count}件`,
+    empty: "掲載イベントはありません。",
+  },
+  annualActivityCost: ({ cost }: { cost: number }) =>
+    `年間活動費 ${approximateYen({ cost })}`,
+  approximateYen,
+  unpublished: "未掲載",
+  organizationDescriptionUnavailable: "紹介文は未掲載です。",
+  organizationNotFound: "部活・サークルが見つかりません",
+  invalidOrganization: "部活・サークルの指定が正しくありません。",
   backToTop: "ページ上部へ戻る",
   siteName: "名大新歓まとめ",
   favorites: "お気に入り",
@@ -17,7 +43,15 @@ export const ja = {
   tabs: ["イベントから探す", "部活・サークルから探す"],
   modes: "探し方",
   search: "検索",
+  filterSummary: {
+    activeConditions: "適用中の絞り込み条件",
+    condition: ({ label, value }: { label: string; value: string }) =>
+      `${label}：${value}`,
+  },
   schedule: {
+    weekdaySummary: "曜日",
+    timeSummary: "時間帯",
+    retainedRanges: "時間割に当てはまらない適用中の時間帯",
     expand: "日程を指定する",
     weekdaysLabel: "曜日を選択",
     weekdays: ["日", "月", "火", "水", "木", "金", "土"],
@@ -25,14 +59,17 @@ export const ja = {
     custom: "時刻で指定",
     start: "開始時間",
     end: "終了時間",
-    separator: "–",
+    separator: "〜",
     add: "＋",
     remove: "×",
     addRange: "時間帯を追加",
     removeRange: "時間帯を削除",
     rangeGuidance: "※開始が空欄なら0時から、終了が空欄なら24時まで検索します。",
-    invalidRange:
-      "終了時間は開始時間より後にしてください。この時間帯は検索に含めていません。",
+    timeOrderGuidance: "※終了は開始より後にしてください。",
+    unavailableTime: "指定できない時刻",
+    pickTime: ({ label }: { label: string }) => `${label}を選ぶ`,
+    hour: "時",
+    minute: "分",
     periods: {
       earlyMorning: "早朝",
       period1: "1限",
@@ -44,14 +81,16 @@ export const ja = {
       period6: "6限",
       night: "夜",
     },
-    guidance:
-      "※終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
+    guidance: "※終了が未掲載のイベントは、開始が指定範囲内の場合に表示します。",
   },
   organizationFilter: {
     expand: "条件から検索する",
     category: "カテゴリ",
     all: "全て",
     categories: ["文化系", "運動系", "その他"],
+    affiliation: "所属",
+    affiliations: ["文サ連所属", "体育会所属", "名大祭実行委員"] as const,
+    frequencySummary: "活動頻度",
     frequency: "活動頻度（複数選択可）",
     frequencies: [
       "週4回以上",
@@ -129,11 +168,6 @@ export const ja = {
   dayHeading: (date: string) => {
     const [year, month, day] = date.split("-").map(Number);
     return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
-  },
-  eventCardDate: (date: string) => {
-    const [, month, day] = date.split("-").map(Number);
-    const label = weekday.format(new Date(date + "T00:00:00+09:00"));
-    return `${month}/${day} (${label})`;
   },
   eventTime: ({ start, end }: { start: string; end: string | null }) =>
     `${start}〜${end ?? ""}`,

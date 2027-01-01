@@ -1,4 +1,5 @@
-import type { Organization } from "../search";
+import { sampleOrganizationImage } from "./organizationImage";
+import type { Organization } from "../../search";
 
 // Cover each frequency and both sides of the annual cost presets.
 export const fictionalOrganizations: Organization[] = [
@@ -56,4 +57,10 @@ export const fictionalOrganizations: Organization[] = [
     frequency: "任意参加",
     annualCost: 0,
   },
-];
+].map((organization) => ({
+  ...organization,
+  headerImageUrl: sampleOrganizationImage(organization.id),
+  instagram: "https://www.instagram.com/nushinkan/",
+  x: "https://x.com/nushinkannet",
+  website: "https://nu-shinkan.net",
+}));

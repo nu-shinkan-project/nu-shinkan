@@ -65,6 +65,7 @@
   --nu-primitive-font-leading-display: 1.12;
   --nu-primitive-font-leading-heading: 1.35;
   --nu-primitive-font-leading-body: 1.75;
+  --nu-component-compact-header-height: 53px;
   --nu-semantic-type-display-letter-spacing: -1px;
   --nu-semantic-type-heading-letter-spacing: 0px;
   --nu-semantic-type-title-letter-spacing: 0px;

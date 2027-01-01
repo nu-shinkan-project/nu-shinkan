@@ -1,6 +1,6 @@
-import { addDays, todayInJapan } from "../calendar";
-import type { Entry } from "../search";
-import { fictionalOrganizations } from "./fictionalOrganizations.sample";
+import { addDays, todayInJapan } from "../../calendar";
+import type { Entry } from "../../search";
+import { fictionalOrganizations } from "./fictionalOrganizations";
 
 // Keep the agenda useful outside the historical fixture's recruitment season.
 export function fictionalEvents(): Entry[] {

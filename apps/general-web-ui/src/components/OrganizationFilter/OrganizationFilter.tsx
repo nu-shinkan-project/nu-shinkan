@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { ja } from "@/ja";
+import { useId, useState, type ComponentProps } from "react";
+import { FilterChevron } from "@/components/FilterChevron/FilterChevron";
+import { text } from "@/text";
 import type { Filters } from "@/search";
 import styles from "./OrganizationFilter.module.css";
 
-const labels = ja.organizationFilter;
+const labels = text.organizationFilter;
 const limits = [5000, 10000, 30000];
 
 export function OrganizationFilter({
@@ -26,9 +27,9 @@ export function OrganizationFilter({
 
   return (
     <div className={styles.fields}>
-      <label>
-        {labels.category}
-        <select
+      <div className={styles.classification}>
+        <Dropdown
+          label={labels.category}
           value={filters.category ?? ""}
           onChange={(e) =>
             onChange({ ...filters, category: e.target.value || undefined })
@@ -38,8 +39,25 @@ export function OrganizationFilter({
           {labels.categories.map((category) => (
             <option key={category}>{category}</option>
           ))}
-        </select>
-      </label>
+        </Dropdown>
+        <Dropdown
+          label={labels.affiliation}
+          value={filters.affiliation ?? ""}
+          onChange={(e) =>
+            onChange({
+              ...filters,
+              affiliation: labels.affiliations.find(
+                (value) => value === e.target.value,
+              ),
+            })
+          }
+        >
+          <option value="">{labels.all}</option>
+          {labels.affiliations.map((affiliation) => (
+            <option key={affiliation}>{affiliation}</option>
+          ))}
+        </Dropdown>
+      </div>
       <div role="group" aria-label={labels.frequency}>
         {labels.frequency}
         <div className={styles.choices}>
@@ -65,26 +83,24 @@ export function OrganizationFilter({
           })}
         </div>
       </div>
-      <label>
-        {labels.cost}
-        <select
-          value={custom ? "custom" : (filters.maxAnnualCost ?? "")}
-          onChange={(e) => {
-            const value = e.target.value;
-            setCustom(value === "custom");
-            setCost(value === "custom" ? amount : value);
-          }}
-        >
-          <option value="">{labels.unlimited}</option>
-          <option value="0">{labels.free}</option>
-          {limits.map((limit) => (
-            <option key={limit} value={limit}>
-              {labels.limit({ amount: limit })}
-            </option>
-          ))}
-          <option value="custom">{labels.custom}</option>
-        </select>
-      </label>
+      <Dropdown
+        label={labels.cost}
+        value={custom ? "custom" : (filters.maxAnnualCost ?? "")}
+        onChange={(e) => {
+          const value = e.target.value;
+          setCustom(value === "custom");
+          setCost(value === "custom" ? amount : value);
+        }}
+      >
+        <option value="">{labels.unlimited}</option>
+        <option value="0">{labels.free}</option>
+        {limits.map((limit) => (
+          <option key={limit} value={limit}>
+            {labels.limit({ amount: limit })}
+          </option>
+        ))}
+        <option value="custom">{labels.custom}</option>
+      </Dropdown>
       {custom && (
         <label className={styles.amount}>
           {labels.annual}
@@ -102,6 +118,25 @@ export function OrganizationFilter({
           {labels.yenLimit}
         </label>
       )}
+    </div>
+  );
+}
+
+function Dropdown({
+  label,
+  children,
+  ...props
+}: ComponentProps<"select"> & { label: string }) {
+  const id = useId();
+  return (
+    <div className={styles.dropdown}>
+      <label htmlFor={id}>{label}</label>
+      <span className={styles.control}>
+        <select {...props} id={id}>
+          {children}
+        </select>
+        <FilterChevron />
+      </span>
     </div>
   );
 }

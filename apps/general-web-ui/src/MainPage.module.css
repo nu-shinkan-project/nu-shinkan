@@ -1,6 +1,7 @@
 .page {
   --page-width: min(100% - 32px, 980px);
-  --compact-height: 53px;
+  --compact-height: var(--nu-component-compact-header-height);
+  --compact-header-content-width: var(--page-width);
 }
 
 .page main {
