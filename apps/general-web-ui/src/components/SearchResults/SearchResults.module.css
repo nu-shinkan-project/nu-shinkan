@@ -66,6 +66,10 @@
   .card h4 {
     font-size: var(--nu-semantic-type-body-font-size);
   }
+
+  .organizationLink > :last-child {
+    font-size: var(--nu-semantic-type-support-font-size);
+  }
 }
 
 .finishedToggle {
@@ -97,6 +101,7 @@
 
 .organizationLink {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
   color: var(--nu-semantic-color-accent-text);
@@ -106,6 +111,7 @@
 }
 
 .organizationLink > :last-child {
+  min-width: 0;
   text-decoration: underline;
 }
 
