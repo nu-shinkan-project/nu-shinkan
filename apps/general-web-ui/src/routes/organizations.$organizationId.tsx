@@ -1,16 +1,13 @@
+import { useLayoutEffect, useRef } from "react";
 import { Route as RootRoute } from "./__root";
 import { OrganizationEvents } from "@/components/OrganizationEvents/OrganizationEvents";
 import { text } from "@/text";
 import { OrganizationProfile } from "@/components/OrganizationProfile/OrganizationProfile";
-import {
-  createFileRoute,
-  useLocation,
-  useRouter,
-} from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
-    eventResults?: { openerId: string; scrollY: number };
+    focusOrganizationHeading?: boolean;
   }
 }
 
@@ -25,10 +22,18 @@ function OrganizationPage() {
   const { organizationId } = Route.useParams();
   const { event: requestedEventId } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const router = useRouter();
-  const eventResults = useLocation({
-    select: (location) => location.state.eventResults,
+  const focusHeading = useLocation({
+    select: (location) => location.state.focusOrganizationHeading,
   });
+  const main = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (!focusHeading) return;
+    const frame = requestAnimationFrame(() => {
+      main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusHeading, organizationId]);
   const organization = listings?.organizations.find(
     ({ id }) => id === organizationId,
   );
@@ -42,37 +47,8 @@ function OrganizationPage() {
       (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
     );
 
-  function viewOrganization() {
-    return navigate({
-      to: "/organizations/$organizationId",
-      params: { organizationId },
-      search: {},
-      replace: true,
-      resetScroll: false,
-    });
-  }
-
-  function dismissEvent() {
-    if (!eventResults || !router.history.canGoBack()) {
-      void viewOrganization();
-      return;
-    }
-
-    const unsubscribe = router.subscribe("onRendered", ({ toLocation }) => {
-      unsubscribe();
-      if (toLocation.pathname !== "/") return;
-      requestAnimationFrame(() => {
-        window.scrollTo(0, eventResults.scrollY);
-        document
-          .getElementById(eventResults.openerId)
-          ?.focus({ preventScroll: true });
-      });
-    });
-    router.history.back();
-  }
-
   return (
-    <main>
+    <main ref={main}>
       {organization ? (
         <>
           <OrganizationProfile organization={organization} />
@@ -81,21 +57,15 @@ function OrganizationPage() {
             name={organization.name}
             events={events}
             requestedEventId={requestedEventId}
-            onDismissRequestedEvent={dismissEvent}
-            onViewOrganization={
-              eventResults && requestedEventId
-                ? () => {
-                    void viewOrganization().then(() => {
-                      requestAnimationFrame(() => {
-                        window.scrollTo(0, 0);
-                        document
-                          .querySelector<HTMLElement>("main h1")
-                          ?.focus({ preventScroll: true });
-                      });
-                    });
-                  }
-                : undefined
-            }
+            onDismissRequestedEvent={() => {
+              void navigate({
+                to: "/organizations/$organizationId",
+                params: { organizationId },
+                search: {},
+                replace: true,
+                resetScroll: false,
+              });
+            }}
           />
         </>
       ) : (

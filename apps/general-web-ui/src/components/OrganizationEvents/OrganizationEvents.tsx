@@ -15,13 +15,11 @@ export function OrganizationEvents({
   events,
   requestedEventId,
   onDismissRequestedEvent,
-  onViewOrganization,
 }: {
   name: string;
   events: NonNullable<Entry["event"]>[];
   requestedEventId?: string;
   onDismissRequestedEvent: () => void;
-  onViewOrganization?: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<string>();
   const [includeFinished, setIncludeFinished] = useState(false);
@@ -115,7 +113,6 @@ export function OrganizationEvents({
         <EventModal
           event={selected}
           organizationName={name}
-          onViewOrganization={selectedId ? undefined : onViewOrganization}
           onBeforeOpen={() => {
             if (!selectedId) {
               (requestedRow.current ?? heading.current)?.scrollIntoView({
@@ -129,12 +126,11 @@ export function OrganizationEvents({
               : requestedRow.current;
             setSelectedId(undefined);
             if (requestedEventId) onDismissRequestedEvent();
-            if (!onViewOrganization || selectedId) {
-              (returnTarget?.isConnected
-                ? returnTarget
-                : heading.current
-              )?.focus({ preventScroll: true });
-            }
+            (returnTarget?.isConnected ? returnTarget : heading.current)?.focus(
+              {
+                preventScroll: true,
+              },
+            );
           }}
         />
       )}

@@ -18,9 +18,11 @@ const agendaText = text.agenda;
 export function DayAgenda({
   results,
   finished,
+  onOpenEvent,
 }: {
   results: Entry[];
   finished: ReadonlySet<string>;
+  onOpenEvent: (entry: Required<Entry>, opener: HTMLButtonElement) => void;
 }) {
   const groups = useMemo(() => groupEvents(results), [results]);
   const [today, setToday] = useState(() => todayInJapan());
@@ -368,6 +370,7 @@ export function DayAgenda({
               {entries.map((entry) => (
                 <ResultCard
                   finished={finished.has(entry.event.id)}
+                  onOpenEvent={onOpenEvent}
                   key={entry.event.id}
                   {...entry}
                 />

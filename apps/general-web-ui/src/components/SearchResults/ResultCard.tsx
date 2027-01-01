@@ -4,52 +4,33 @@ import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
 import { text } from "@/text";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { Entry } from "@/search";
 export function ResultCard({
   organization,
   event,
   finished,
-}: Entry & { finished?: boolean }) {
-  const navigate = useNavigate();
-  if (!event) return null;
-
-  const openerId = `event-result-${encodeURIComponent(JSON.stringify([organization.id, event.id]))}`;
-
+  onOpenEvent,
+}: Required<Entry> & {
+  finished?: boolean;
+  onOpenEvent: (entry: Required<Entry>, opener: HTMLButtonElement) => void;
+}) {
   return (
     <article className={styles.card} data-finished={finished || undefined}>
       <EventDate date={event.date} className={styles.date} />
       <div className={styles.eventContent}>
         <h4>
-          <Link
-            id={openerId}
-            className={styles.eventLink}
-            to="/organizations/$organizationId"
-            params={{ organizationId: organization.id }}
-            search={{ event: event.id }}
-            resetScroll={false}
-            onClick={(click) => {
-              if (
-                click.button !== 0 ||
-                click.metaKey ||
-                click.ctrlKey ||
-                click.shiftKey ||
-                click.altKey
-              )
-                return;
-              click.preventDefault();
-              void navigate({
-                to: "/organizations/$organizationId",
-                params: { organizationId: organization.id },
-                search: { event: event.id },
-                resetScroll: false,
-                state: { eventResults: { openerId, scrollY: window.scrollY } },
-              });
-            }}
+          <button
+            type="button"
+            className={styles.eventButton}
+            aria-haspopup="dialog"
+            onClick={(click) =>
+              onOpenEvent({ organization, event }, click.currentTarget)
+            }
           >
             <ListingName name={event.name} />
             {finished && <span className="sr">{text.finished}</span>}
-          </Link>
+          </button>
         </h4>
         <div className={styles.organizer}>
           <OrganizationIcon

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { EventModal } from "@/components/EventModal/EventModal";
 import { FinishedEventsToggle } from "@/components/FinishedEventsToggle/FinishedEventsToggle";
 import { useFinishedEvents } from "@/components/FinishedEventsToggle/useFinishedEvents";
 import { DayAgenda } from "@/components/DayAgenda/DayAgenda";
@@ -20,6 +22,10 @@ export function SearchResults({
   onAddTag: (tag: string) => void;
 }) {
   const [includeFinished, setIncludeFinished] = useState(false);
+  const [selected, setSelected] = useState<Required<Entry>>();
+  const opener = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
   const finished = useFinishedEvents(
     entries.flatMap(({ event }) => (event ? [event] : [])),
   );
@@ -30,7 +36,7 @@ export function SearchResults({
   return (
     <section>
       <div className={styles.results}>
-        <h2 aria-live="polite">
+        <h2 aria-live="polite" ref={heading} tabIndex={-1}>
           {text.heading({
             mode,
             count: results.length,
@@ -51,6 +57,10 @@ export function SearchResults({
           key={[searchId, includeFinished, results.length].join("-")}
           results={results}
           finished={finished}
+          onOpenEvent={(entry, button) => {
+            opener.current = button;
+            setSelected(entry);
+          }}
         />
       ) : (
         results.map(({ organization }) => (
@@ -61,6 +71,30 @@ export function SearchResults({
             onAddTag={onAddTag}
           />
         ))
+      )}
+      {selected && (
+        <EventModal
+          event={selected.event}
+          organizationName={selected.organization.name}
+          onClose={() => {
+            setSelected(undefined);
+            (opener.current?.isConnected
+              ? opener.current
+              : heading.current
+            )?.focus({
+              preventScroll: true,
+            });
+          }}
+          onViewOrganization={() => {
+            setSelected(undefined);
+            void navigate({
+              to: "/organizations/$organizationId",
+              params: { organizationId: selected.organization.id },
+              search: {},
+              state: { focusOrganizationHeading: true },
+            });
+          }}
+        />
       )}
     </section>
   );

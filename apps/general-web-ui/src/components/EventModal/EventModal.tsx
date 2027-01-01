@@ -12,7 +12,7 @@ export function EventModal({
 }: {
   event: NonNullable<Entry["event"]>;
   organizationName: string;
-  onBeforeOpen: () => void;
+  onBeforeOpen?: () => void;
   onClose: () => void;
   onViewOrganization?: () => void;
 }) {
@@ -26,7 +26,7 @@ export function EventModal({
 
     // Let the router finish its initial scroll before positioning the page.
     const frame = requestAnimationFrame(() => {
-      onBeforeOpen();
+      onBeforeOpen?.();
       element.showModal();
       element.scrollTop = 0;
     });
@@ -54,7 +54,14 @@ export function EventModal({
         organizationName={organizationName}
         titleId={titleId}
         onClose={() => dialog.current?.close()}
-        onViewOrganization={onViewOrganization}
+        onViewOrganization={
+          onViewOrganization
+            ? () => {
+                dialog.current?.close();
+                onViewOrganization();
+              }
+            : undefined
+        }
       />
     </dialog>
   );

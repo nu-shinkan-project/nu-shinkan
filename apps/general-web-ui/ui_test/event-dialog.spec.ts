@@ -38,7 +38,7 @@ test("event details close in place and return focus to the event row", async ({
   await expect(row).toBeFocused();
 });
 
-test("the search card opens its event while the organizer link opens the profile", async ({
+test("the search card opens details in place while the organizer link opens the profile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 720 });
@@ -51,8 +51,8 @@ test("the search card opens its event while the organizer link opens the profile
   await input.fill("入力途中");
   await input.press("Escape");
 
-  const eventLink = page.getByRole("link", { name: /ランニング部説明会/ });
-  const card = page.getByRole("article").filter({ has: eventLink });
+  const eventButton = page.getByRole("button", { name: /ランニング部説明会/ });
+  const card = page.getByRole("article").filter({ has: eventButton });
   const organizer = card.getByRole("link", {
     name: /ランニング部$/,
     exact: false,
@@ -74,22 +74,26 @@ test("the search card opens its event while the organizer link opens the profile
   await organizer.scrollIntoViewIfNeeded();
   const nameBox = (await organizer.boundingBox())!;
   const cardBox = (await card.boundingBox())!;
+  const scroll = await page.evaluate(() => window.scrollY);
   await page.mouse.click(
     (nameBox.x + nameBox.width + cardBox.x + cardBox.width) / 2,
     nameBox.y + nameBox.height / 2,
   );
   await expect(dialog).toBeVisible();
-  await expect(page).toHaveURL(/\?event=/);
-  const eventUrl = page.url();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { name: "私たちについて" }),
+  ).toHaveCount(0);
   const openProfile = dialog.getByRole("button", { name: "団体詳細を見る" });
   await expect(openProfile).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/$/);
-  await expect(eventLink).toBeFocused();
-  await expect(eventLink).toBeInViewport();
+  await expect(eventButton).toBeFocused();
+  await expect(eventButton).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
   await expect(input).toHaveValue("入力途中");
 
-  await eventLink.press("Enter");
+  await eventButton.press("Enter");
   await openProfile.click();
   await expect(page).toHaveURL(/\/organizations\/sample-running$/);
   await expect(dialog).toBeHidden();
@@ -97,6 +101,10 @@ test("the search card opens its event while the organizer link opens the profile
   await page.goBack();
   await expect(input).toHaveValue("入力途中");
 
+  await expect(dialog).toBeHidden();
+
+  const eventUrl =
+    "/organizations/sample-running?event=sample-running-0-12%3A00";
   await page.goto(eventUrl);
   await expect(dialog).toBeVisible();
   await expect(openProfile).toHaveCount(0);
@@ -104,7 +112,7 @@ test("the search card opens its event while the organizer link opens the profile
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport();
 
-  const mismatched = new URL(eventUrl);
+  const mismatched = new URL(eventUrl, page.url());
   mismatched.pathname = "/organizations/sample-pottery";
   await page.goto(mismatched.toString());
   await expect(
