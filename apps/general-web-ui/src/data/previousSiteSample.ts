@@ -1,7 +1,16 @@
-import { ja } from "../ja";
+import { fictionalEvents } from "./fictionalEvents.sample";
+import { fictionalOrganizations } from "./fictionalOrganizations.sample";
 import type { Listings } from "./listings";
 type Snapshot = {
-  organizations: { id: string; name: string; desc: string; tags: string[] }[];
+  organizations: {
+    id: string;
+    name: string;
+    desc: string;
+    tags: string[];
+    cat: string;
+    freq: string | null;
+    fee: number | null;
+  }[];
   events: {
     organizationId: string;
     id: number;
@@ -24,39 +33,40 @@ export async function previousSiteSample(): Promise<Listings | null> {
   if (!load) return null;
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
-    ({ id, name, desc, tags }) => ({
+    ({ id, name, desc, tags, cat, freq, fee }) => ({
       id,
       name,
       description: desc,
       tags,
+      category: cat,
+      frequency: freq,
+      annualCost: fee,
     }),
   );
   const organizationsById = new Map(
     organizations.map((organization) => [organization.id, organization]),
   );
-  const weekday = new Intl.DateTimeFormat("ja-JP", {
-    weekday: "short",
-    timeZone: "Asia/Tokyo",
-  });
   const events = snapshot.events.map(
     ({ organizationId, id, name, desc, date, start, end, place }) => {
       const organization = organizationsById.get(organizationId);
       if (!organization)
         throw new Error("Unknown sample organization: " + organizationId);
-      const [, month, day] = date.split("-").map(Number);
-      const label = weekday.format(new Date(date + "T00:00:00+09:00"));
       return {
         organization,
         event: {
           id: String(id),
           name,
           description: desc,
-          date: `${month}/${day} (${label})`,
-          time: ja.eventTime({ start, end }),
+          date,
+          start,
+          end,
           place,
         },
       };
     },
   );
-  return { organizations, events };
+  return {
+    organizations: [...organizations, ...fictionalOrganizations],
+    events: [...events, ...fictionalEvents()],
+  };
 }

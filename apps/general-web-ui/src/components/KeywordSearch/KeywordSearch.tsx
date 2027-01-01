@@ -22,11 +22,6 @@ export function KeywordSearch({
     setOpen(false);
     setActive(-1);
   }
-  function clear() {
-    setFilters({ keyword: "", tags: [] });
-    setInput("");
-    close();
-  }
   function choose(item: (typeof options)[number]) {
     setFilters({
       ...filters,
@@ -40,9 +35,6 @@ export function KeywordSearch({
   }
   return (
     <form
-      className={styles.panel}
-      role="search"
-      aria-label={ja.search}
       onSubmit={(e) => {
         e.preventDefault();
         setFilters({ ...filters, keyword: input });
@@ -116,11 +108,12 @@ export function KeywordSearch({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => choose(item)}
                   >
-                    {item.kind === "tag" ? "# " : ""}
-                    {item.name}
+                    {item.kind === "tag"
+                      ? ja.tagLabel({ tag: item.name })
+                      : item.name}
                     <small>
                       {item.kind === "tag"
-                        ? item.count + "件"
+                        ? ja.tagCount({ count: item.count })
                         : ja.filterOrganization}
                     </small>
                   </button>
@@ -130,10 +123,10 @@ export function KeywordSearch({
             {!options.length && ja.noSuggestions}
           </div>
           <span className="sr" role="status">
-            {expanded ? ja.announce(options.length) : ""}
+            {expanded ? ja.announce({ count: options.length }) : ""}
           </span>
         </div>
-        <button className={styles.primary} type="submit">
+        <button className={styles.primary} type="submit" aria-label={ja.search}>
           <svg
             width="20"
             height="20"
@@ -146,7 +139,7 @@ export function KeywordSearch({
             <circle cx="10" cy="10" r="7" />
             <path d="M15 15L22 22" />
           </svg>
-          {ja.search}
+          <span>{ja.search}</span>
         </button>
       </div>
       <div className={styles.chips} role="group" aria-label={ja.selected}>
@@ -154,7 +147,7 @@ export function KeywordSearch({
           <button
             key={tag}
             type="button"
-            aria-label={ja.removeTag(tag)}
+            aria-label={ja.removeTag({ name: tag })}
             onClick={() =>
               setFilters({
                 ...filters,
@@ -162,21 +155,20 @@ export function KeywordSearch({
               })
             }
           >
-            # {tag} ×
+            {ja.tagChip({ tag })}
           </button>
         ))}
         {filters.organization && (
           <button
             type="button"
-            aria-label={ja.removeOrganization(filters.organization.name)}
+            aria-label={ja.removeOrganization({
+              name: filters.organization.name,
+            })}
             onClick={() => setFilters({ ...filters, organization: undefined })}
           >
-            {filters.organization.name} ×
+            {ja.organizationChip({ name: filters.organization.name })}
           </button>
         )}
-        <button type="button" className={styles.clear} onClick={clear}>
-          {ja.clear}
-        </button>
       </div>
     </form>
   );

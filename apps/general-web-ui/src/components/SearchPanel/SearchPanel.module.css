@@ -1,0 +1,17 @@
+.panel {
+  padding: var(--nu-component-card-padding);
+  background: var(--nu-component-search-background);
+  color: var(--nu-component-search-foreground);
+  border-radius: 0 0 var(--nu-component-card-radius)
+    var(--nu-component-card-radius);
+}
+
+@media (max-width: 680px) {
+  .panel {
+    padding: var(--nu-semantic-space-gutter);
+  }
+}
+.panel :focus-visible {
+  outline-color: var(--nu-component-search-foreground);
+  outline-offset: var(--nu-semantic-stroke-strong);
+}

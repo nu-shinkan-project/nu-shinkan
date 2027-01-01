@@ -1,0 +1,98 @@
+.filter {
+  margin-top: var(--nu-semantic-space-inline);
+  border-radius: var(--nu-semantic-radius-control);
+}
+
+.filter button {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: var(--nu-semantic-type-label-font-weight);
+  background: transparent;
+  border: 0;
+}
+
+.header {
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+  border-radius: inherit;
+  position: relative;
+  display: flex;
+  padding-right: 44px;
+}
+
+.header .clear {
+  position: relative;
+  margin-left: var(--nu-semantic-space-inline);
+  padding: 0 var(--nu-semantic-space-inline);
+  color: var(--nu-semantic-color-accent-text);
+  font-size: var(--nu-semantic-type-support-font-size);
+  font-weight: var(--nu-semantic-type-support-font-weight);
+}
+
+.clear:hover {
+  text-decoration: underline;
+}
+
+.trigger {
+  padding: 0 0 0 var(--nu-semantic-space-gutter);
+  border-radius: var(--nu-semantic-radius-control);
+}
+
+.trigger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.trigger span {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.trigger svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.header button:focus-visible {
+  outline-color: var(--nu-semantic-color-focus);
+  outline-offset: calc(-1 * var(--nu-primitive-space-4));
+}
+
+.panel {
+  padding: var(--nu-semantic-space-gutter) 0 0;
+}
+
+.panel button {
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+  padding: 0;
+  border-radius: var(--nu-semantic-radius-pill);
+}
+
+.panel button[aria-pressed="true"] {
+  background: var(--nu-component-search-selected);
+  color: var(--nu-component-search-on-selected);
+}
+
+@media (max-width: 360px) {
+  .header .clear {
+    padding: 0;
+    font-size: var(--nu-semantic-type-label-font-size);
+  }
+
+  .trigger {
+    font-size: var(--nu-semantic-type-support-font-size);
+  }
+}

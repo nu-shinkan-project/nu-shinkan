@@ -1,17 +1,20 @@
+import { matchesSchedule, type EventSchedule, type Schedule } from "./schedule";
+
 export type Organization = {
   id: string;
   name: string;
   description: string;
   tags: string[];
+  category: string;
+  frequency: string | null;
+  annualCost: number | null;
 };
 export type Entry = {
   organization: Organization;
-  event?: {
+  event?: EventSchedule & {
     id: string;
     name: string;
     description: string;
-    date: string;
-    time: string;
     place: string;
   };
 };
@@ -19,6 +22,10 @@ export type Filters = {
   keyword: string;
   tags: string[];
   organization?: Organization;
+  schedule?: Schedule;
+  category?: string;
+  frequencies?: string[];
+  maxAnnualCost?: number;
 };
 
 function normalize(value: string) {
@@ -38,6 +45,25 @@ export function matches({ organization, event }: Entry, filters: Filters) {
     !filters.tags.some((tag) => organization.tags.includes(tag))
   )
     return false;
+  if (event && filters.schedule && !matchesSchedule(event, filters.schedule))
+    return false;
+  if (!event) {
+    const { category, frequencies, maxAnnualCost } = filters;
+    if (category !== undefined && organization.category !== category)
+      return false;
+    if (
+      frequencies?.length &&
+      (organization.frequency === null ||
+        !frequencies.includes(organization.frequency))
+    )
+      return false;
+    if (
+      maxAnnualCost !== undefined &&
+      (organization.annualCost === null ||
+        organization.annualCost > maxAnnualCost)
+    )
+      return false;
+  }
   const term = normalize(filters.keyword.trim());
   const fields = [
     organization.name,
