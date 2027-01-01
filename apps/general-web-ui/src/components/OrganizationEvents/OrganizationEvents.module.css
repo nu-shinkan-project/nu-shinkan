@@ -48,3 +48,10 @@
   border-radius: var(--nu-semantic-radius-small);
   background: var(--nu-semantic-color-field);
 }
+
+@media (max-width: 340px) {
+  .event {
+    column-gap: var(--nu-semantic-space-inline);
+    padding-inline: var(--nu-semantic-space-inline);
+  }
+}

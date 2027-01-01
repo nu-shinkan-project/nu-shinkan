@@ -1,3 +1,4 @@
+import { ListingName } from "@/components/ListingName/ListingName";
 import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import { text } from "@/text";
@@ -30,7 +31,7 @@ export function OrganizationEvents({
                   <span className={styles.initial} aria-hidden="true">
                     {Array.from(name)[0]}
                   </span>
-                  <span>{event.name}</span>
+                  <ListingName name={event.name} />
                 </h3>
                 <div>
                   <DateTimeText

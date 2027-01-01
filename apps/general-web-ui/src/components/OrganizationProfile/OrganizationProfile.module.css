@@ -25,6 +25,11 @@
   color: var(--nu-semantic-color-heading);
 }
 
+.titleText {
+  flex: 1;
+  min-width: 0;
+}
+
 .title h1, .content h2 {
   color: var(--nu-semantic-color-heading);
 }

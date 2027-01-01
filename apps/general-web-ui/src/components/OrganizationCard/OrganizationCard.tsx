@@ -1,5 +1,5 @@
+import { ListingName } from "@/components/ListingName/ListingName";
 import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
-import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { text } from "@/text";
 import type { Organization } from "@/search";
@@ -24,12 +24,6 @@ export function OrganizationCard({
     annualCost,
     tags,
   } = organization;
-  // Approximate Latin and full-width glyphs separately so short titles keep their normal size.
-  const nameWidth = Array.from(name.normalize("NFC")).reduce(
-    (width, character) =>
-      width + (/^[\x20-\x7E]$/.test(character) ? 0.65 : 1.05),
-    0,
-  );
   const hasImage = Boolean(organization.headerImageUrl);
   const badges = [category, affiliation].filter(
     (value) => value && value !== text.unpublished,
@@ -70,12 +64,7 @@ export function OrganizationCard({
               <span className={styles.initial} aria-hidden="true">
                 {Array.from(name)[0]}
               </span>
-              <span
-                className={styles.name}
-                style={{ "--name-width": nameWidth || 1 } as CSSProperties}
-              >
-                <span>{name}</span>
-              </span>
+              <ListingName name={name} />
             </Link>
           </h3>
           {description && <p className={styles.description}>{description}</p>}

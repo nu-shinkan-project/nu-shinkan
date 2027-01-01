@@ -1,3 +1,4 @@
+import { ListingName } from "@/components/ListingName/ListingName";
 import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
 import styles from "./SearchResults.module.css";
@@ -16,7 +17,7 @@ export function ResultCard({
       <EventDate date={event.date} className={styles.date} />
       <div className={styles.eventContent}>
         <h4>
-          {event.name}
+          <ListingName name={event.name} />
           {finished && <span className="sr">{text.finished}</span>}
         </h4>
         <Link
@@ -27,7 +28,7 @@ export function ResultCard({
           <span className={styles.organizationInitial} aria-hidden="true">
             {Array.from(organization.name)[0]}
           </span>
-          <span>{organization.name}</span>
+          <ListingName name={organization.name} />
         </Link>
         <p>{event.description}</p>
         <div>

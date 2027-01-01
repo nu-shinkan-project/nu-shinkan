@@ -1,3 +1,4 @@
+import { ListingName } from "@/components/ListingName/ListingName";
 import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
 import { text } from "@/text";
 import type { Organization } from "@/search";
@@ -42,8 +43,10 @@ export function OrganizationProfile({
           <span className={styles.initial} aria-hidden="true">
             {Array.from(organization.name)[0]}
           </span>
-          <div>
-            <h1>{organization.name}</h1>
+          <div className={styles.titleText}>
+            <h1>
+              <ListingName name={organization.name} />
+            </h1>
             <p>
               {[organization.category, organization.affiliation]
                 .filter(Boolean)

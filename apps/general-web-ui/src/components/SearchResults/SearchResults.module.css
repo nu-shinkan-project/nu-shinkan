@@ -54,6 +54,7 @@
 }
 
 .eventContent {
+  flex: 1;
   min-width: 0;
 }
 
@@ -67,8 +68,8 @@
     font-size: var(--nu-semantic-type-body-font-size);
   }
 
-  .organizationLink > :last-child {
-    font-size: var(--nu-semantic-type-support-font-size);
+  .organizationLink {
+    --listing-name-size: var(--nu-semantic-type-support-font-size);
   }
 }
 
@@ -100,18 +101,15 @@
 }
 
 .organizationLink {
-  display: inline-flex;
-  max-width: 100%;
+  display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
   color: var(--nu-semantic-color-accent-text);
   font-weight: var(--nu-semantic-type-title-font-weight);
-  overflow-wrap: anywhere;
   text-decoration: none;
 }
 
 .organizationLink > :last-child {
-  min-width: 0;
   text-decoration: underline;
 }
 

@@ -89,24 +89,6 @@
   border-radius: inherit;
 }
 
-.name {
-  flex: 1;
-  min-width: 0;
-  container-type: inline-size;
-}
-
-.name > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: clamp(
-    var(--nu-semantic-type-label-font-size),
-    calc(100cqi / var(--name-width)),
-    var(--nu-semantic-type-title-font-size)
-  );
-}
-
 .initial {
   display: grid;
   place-items: center;
