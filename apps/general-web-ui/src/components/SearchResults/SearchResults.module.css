@@ -21,7 +21,6 @@
 }
 
 .card h4 {
-  margin: 0;
   font-family: var(--nu-semantic-type-title-font-family);
   font-size: var(--nu-semantic-type-title-font-size);
   font-weight: var(--nu-semantic-type-title-font-weight);
@@ -30,6 +29,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   padding: var(--nu-component-card-padding);
   background: var(--nu-semantic-color-surface);
@@ -78,28 +78,12 @@
     font-size: var(--nu-semantic-type-body-font-size);
   }
 
-  .organizationLink {
+  .organizer {
     --listing-name-size: var(--nu-semantic-type-support-font-size);
   }
 }
 
-.finishedToggle {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: auto;
-  gap: var(--nu-semantic-space-inline);
-  cursor: pointer;
-  font-size: var(--nu-semantic-type-support-font-size);
-}
-.finishedToggle input {
-  margin: 0;
-  width: 1.2em;
-  height: 1.2em;
-  accent-color: var(--nu-component-search-selected);
-}
-
 .card[data-finished] {
-  position: relative;
   background: var(--nu-semantic-color-field);
   color: var(--nu-semantic-color-muted);
 }
@@ -110,26 +94,35 @@
   text-decoration: line-through;
 }
 
-.organizationLink {
+.eventButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.eventButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--nu-component-card-radius);
+}
+
+.organizer {
   display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
-  color: var(--nu-semantic-color-accent-text);
   font-weight: var(--nu-semantic-type-title-font-weight);
-  text-decoration: none;
 }
 
-.organizationLink > :last-child {
-  text-decoration: underline;
+.organizationLink {
+  position: relative;
+  color: var(--nu-semantic-color-accent-text);
 }
 
 .organizationInitial {
-  display: grid;
-  place-items: center;
-  flex: 0 0 1.5em;
-  height: 1.5em;
-  line-height: 1;
-  border-radius: var(--nu-semantic-radius-small);
-  background: var(--nu-semantic-color-field);
   color: var(--nu-semantic-color-heading);
 }

@@ -1,4 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   addDays,
   automaticReferenceDate,
@@ -18,9 +25,11 @@ const agendaText = text.agenda;
 export function DayAgenda({
   results,
   finished,
+  onOpenEvent,
 }: {
   results: Entry[];
   finished: ReadonlySet<string>;
+  onOpenEvent: (entry: Required<Entry>, opener: HTMLButtonElement) => void;
 }) {
   const groups = useMemo(() => groupEvents(results), [results]);
   const [today, setToday] = useState(() => todayInJapan());
@@ -47,20 +56,37 @@ export function DayAgenda({
   const visibleEventDates = eventDates.filter((date) => date >= start);
   const [dates, setDates] = useState([selected]);
   const reachedEnd = dates.at(-1) === last;
-  const [side, setSide] = useState<"left" | "right">();
+  const [todaySide, setTodaySide] = useState<"left" | "right">();
+  const [selectedSide, setSelectedSide] = useState<"left" | "right">();
   const strip = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const batch = useRef(0);
-  const selection = useRef<"click" | "shortcut" | "scroll" | undefined>(
-    undefined,
-  );
+  const selection = useRef<"click" | "shortcut" | undefined>(undefined);
   const previousDate = eventDates.findLast((date) => date < selected);
   const selectedButton = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
   const programmaticY = useRef<number | undefined>(undefined);
+  const initialDate = useRef(selected);
+  const needsInitialPosition = useRef(true);
   const anchor = useRef<{ button: Element; left: number } | undefined>(
     undefined,
   );
+
+  const updateStripIndicators = useCallback(() => {
+    const row = strip.current!;
+    const viewport = row.getBoundingClientRect();
+    const sideOf = (date: string) => {
+      const button = row.children[dates.indexOf(date)]?.getBoundingClientRect();
+      if (!button) return date < dates[0] ? "left" : "right";
+      if (button.left < viewport.left - 1) return "left";
+      if (button.right > viewport.right + 1) return "right";
+      return undefined;
+    };
+    setTodaySide(sideOf(today));
+    setSelectedSide(sideOf(selected));
+  }, [dates, selected, today]);
+
+  const updateAfterResize = useEffectEvent(() => updateStripIndicators());
 
   useLayoutEffect(() => {
     const row = strip.current!;
@@ -68,16 +94,19 @@ export function DayAgenda({
     function resize() {
       const css = getComputedStyle(row);
       const gap = parseFloat(css.columnGap);
-      const capacity = Math.floor(
-        (row.clientWidth + gap) /
-          (parseFloat(css.getPropertyValue("--min-date")) + gap),
-      );
-      const count = Math.max(1, capacity);
+      // Reserve space for the neighboring tiles at the initial position.
+      const peek = parseFloat(css.getPropertyValue("--date-peek"));
+      const leadingSpace = first < initialDate.current ? peek + gap : 0;
+      const available = row.clientWidth - peek - leadingSpace;
+      const minWidth = window.matchMedia("(max-width: 680px)").matches
+        ? 48
+        : 72;
+      const count = Math.max(1, Math.floor(available / (minWidth + gap)));
       if (!batch.current) {
-        setDates(([date]) => range(addDays(date, -count), count * 2 + 1));
+        setDates(([date]) => range(addDays(date, -count), count * 3));
       }
       batch.current = count;
-      const stride = (row.clientWidth + gap) / count;
+      const stride = available / count;
       row.style.setProperty("--date-width", stride - gap + "px");
       row.style.setProperty(
         "--trailing-space",
@@ -87,7 +116,7 @@ export function DayAgenda({
         "--strip-height",
         bar.offsetHeight + "px",
       );
-      alignDate(row, selectedButton.current!);
+      updateAfterResize();
     }
     const observer = new ResizeObserver(resize);
     observer.observe(bar);
@@ -107,7 +136,7 @@ export function DayAgenda({
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", updateToday);
     };
-  }, [range]);
+  }, [first, range]);
 
   function goToday() {
     const date = todayInJapan();
@@ -119,8 +148,10 @@ export function DayAgenda({
     setNotice(groups.has(date) ? undefined : date);
     if (date === selected && date === start) {
       const button = selectedButton.current!;
-      alignDate(strip.current!, button);
-      if (source === "shortcut") button.focus({ preventScroll: true });
+      if (source === "shortcut") {
+        revealDate(strip.current!, button);
+        button.focus({ preventScroll: true });
+      }
       return;
     }
     setStart(date);
@@ -151,44 +182,31 @@ export function DayAgenda({
     [dates, first, last, range],
   );
 
-  const updateTodayButton = useCallback(() => {
-    const row = strip.current!;
-    const box = row.getBoundingClientRect();
-    const day = row.children[dates.indexOf(today)]?.getBoundingClientRect();
-    if (!day) setSide(today < dates[0] ? "left" : "right");
-    else
-      setSide(
-        day.right <= box.left
-          ? "left"
-          : day.left >= box.right
-            ? "right"
-            : undefined,
-      );
-  }, [dates, today]);
-
   useLayoutEffect(() => {
     const row = strip.current!;
     pending.current = false;
     const previous = anchor.current;
-    if (!previous && row.scrollLeft === 0 && !selection.current) {
-      alignDate(row, selectedButton.current!);
-    }
     if (previous) {
       row.scrollLeft +=
         previous.button.getBoundingClientRect().left - previous.left;
       anchor.current = undefined;
     }
-    const frame = requestAnimationFrame(updateTodayButton);
+    if (needsInitialPosition.current && batch.current && dates.length > 1) {
+      needsInitialPosition.current = false;
+      revealDate(row, selectedButton.current!, true);
+    }
+    const frame = requestAnimationFrame(updateStripIndicators);
     return () => cancelAnimationFrame(frame);
-  }, [dates, updateTodayButton]);
+  }, [dates, updateStripIndicators]);
 
   useLayoutEffect(() => {
     const row = strip.current!;
     const source = selection.current;
     selection.current = undefined;
-    if (source !== "scroll") alignDate(row, selectedButton.current!);
-    if (source === "shortcut")
+    if (source === "shortcut") {
+      revealDate(row, selectedButton.current!);
       selectedButton.current!.focus({ preventScroll: true });
+    }
 
     const bar = row.parentElement!;
     if (!source || !isPinned(bar)) return;
@@ -251,23 +269,10 @@ export function DayAgenda({
 
   function scrollStrip() {
     if (pending.current || selection.current) return;
-    updateTodayButton();
+    updateStripIndicators();
     const row = strip.current!;
-    const firstButton = row.firstElementChild!.getBoundingClientRect();
-    const stride =
-      firstButton.width + parseFloat(getComputedStyle(row).columnGap);
-    const index = Math.round(row.scrollLeft / stride);
-    const date = dates[Math.max(0, Math.min(index, dates.length - 1))];
-    if (date !== selected) {
-      selection.current = "scroll";
-      setNotice(undefined);
-      if (date < start || !isPinned(row.parentElement!)) setStart(date);
-      setSelected(date);
-    }
-    const threshold = row.clientWidth / 2;
-    if (row.scrollLeft < threshold) extend(-1);
-    else if (row.scrollWidth - row.clientWidth - row.scrollLeft < threshold)
-      extend(1);
+    if (row.scrollLeft < row.clientWidth / 2) extend(-1);
+    else if (row.scrollWidth - row.scrollLeft < row.clientWidth * 2) extend(1);
   }
 
   return (
@@ -298,7 +303,10 @@ export function DayAgenda({
                     e.key === "ArrowLeft"
                       ? e.currentTarget.previousElementSibling
                       : e.currentTarget.nextElementSibling;
-                  if (next instanceof HTMLButtonElement) next.focus();
+                  if (next instanceof HTMLButtonElement) {
+                    revealDate(strip.current!, next);
+                    next.focus({ preventScroll: true });
+                  }
                 }}
                 aria-label={agendaText.choice({
                   date: text.dayHeading(date),
@@ -319,12 +327,12 @@ export function DayAgenda({
           {reachedEnd && <EndMessage />}
         </div>
         <YearLabels strip={strip} first={first} last={last} dates={dates} />
-        {side !== "left" &&
+        {todaySide !== "left" &&
           selected <= today &&
           previousDate &&
           previousDate < addDays(selected, -5) && (
             <button
-              className={styles.today}
+              className={styles.shortcut}
               data-left=""
               type="button"
               onClick={() => choose(previousDate, "shortcut")}
@@ -332,19 +340,43 @@ export function DayAgenda({
               ← {agendaText.previous}
             </button>
           )}
-        {side && (
+        {todaySide && (
           <button
-            className={styles.today}
-            data-left={side === "left" ? "" : undefined}
+            className={styles.shortcut}
+            data-left={todaySide === "left" ? "" : undefined}
             type="button"
             aria-label={agendaText.goToday}
             onClick={goToday}
           >
-            {side === "left" && "← "}
+            {todaySide === "left" && "← "}
             {agendaText.today}
-            {side === "right" && " →"}
+            {todaySide === "right" && " →"}
           </button>
         )}
+        <div className={styles.selectedDateRow}>
+          {selectedSide && (
+            <button
+              type="button"
+              className={styles.selectedDateBadge}
+              data-side={selectedSide}
+              aria-label={agendaText.revealSelected({
+                date: text.dayHeading(selected),
+              })}
+              onClick={() => {
+                const button = selectedButton.current;
+                if (!button) return;
+                revealDate(strip.current!, button);
+                button.focus({ preventScroll: true });
+                updateStripIndicators();
+              }}
+            >
+              {selectedSide === "left" && "← "}
+              <DateTimeText language={text} usage="monthDay" date={selected} />
+              （<DateTimeText language={text} usage="weekday" date={selected} />
+              ）{selectedSide === "right" && " →"}
+            </button>
+          )}
+        </div>
       </div>
       <div
         className={styles.list}
@@ -361,13 +393,14 @@ export function DayAgenda({
           const entries = groups.get(date) ?? [];
           return (
             <section key={date} data-day={date} className={styles.day}>
-              <h3>
+              <h3 className="sr">
                 <DateTimeText language={text} usage="dayHeading" date={date} />
                 <small>{agendaText.count({ count: entries.length })}</small>
               </h3>
               {entries.map((entry) => (
                 <ResultCard
                   finished={finished.has(entry.event.id)}
+                  onOpenEvent={onOpenEvent}
                   key={entry.event.id}
                   {...entry}
                 />
@@ -398,7 +431,18 @@ function isPinned(bar: HTMLElement) {
   );
 }
 
-function alignDate(row: HTMLElement, button: Element) {
-  row.scrollLeft +=
-    button.getBoundingClientRect().left - row.getBoundingClientRect().left;
+function revealDate(row: HTMLElement, button: Element, alignLeft = false) {
+  const viewport = row.getBoundingClientRect();
+  const target = button.getBoundingClientRect();
+  const css = getComputedStyle(row);
+  const peek = parseFloat(css.getPropertyValue("--date-peek"));
+  const gap = parseFloat(css.columnGap);
+  if (alignLeft || target.left < viewport.left - 1) {
+    const inset = button.previousElementSibling ? peek + gap : 0;
+    row.scrollLeft += target.left - viewport.left - inset;
+  } else if (target.right > viewport.right + 1) {
+    const inset =
+      button.nextElementSibling instanceof HTMLButtonElement ? peek + gap : 0;
+    row.scrollLeft += target.right - viewport.right + inset;
+  }
 }

@@ -10,12 +10,15 @@ const limits = [5000, 10000, 30000];
 export function OrganizationFilter({
   filters,
   onChange,
+  custom,
+  setCustom,
 }: {
   filters: Filters;
+  custom: boolean;
+  setCustom: (custom: boolean) => void;
   onChange: (filters: Filters) => void;
 }) {
   const { frequencies = [] } = filters;
-  const [custom, setCustom] = useState(false);
   const [amount, setAmount] = useState("10000");
 
   function setCost(value: string) {

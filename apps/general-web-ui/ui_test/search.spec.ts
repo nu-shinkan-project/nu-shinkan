@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("keyboard suggestions and keyword survive clearing a closed panel", async ({
+test("keyboard suggestions and keyword survive removing a filter chip", async ({
   page,
 }) => {
   await button(page, "部活・サークルから探す").click();
@@ -35,7 +35,7 @@ test("keyboard suggestions and keyword survive clearing a closed panel", async (
     page.getByText("条件に一致する検索結果がありません。"),
   ).toBeVisible();
   await panel.click();
-  await button(page, "条件をクリア").click();
+  await button(page, "活動頻度 任意参加を解除").click();
   await expect(panel).toHaveAttribute("aria-expanded", "false");
   await expect(input).toHaveValue("工房");
   await expect(tag).toBeVisible();
@@ -123,12 +123,8 @@ test("switching time methods keeps exact and custom search ranges active", async
   await remove.click();
   await expect(start).toHaveValue("");
   await expect(end).toHaveValue("");
-  await button(page, "条件をクリア").click();
-  await expect(mode).toHaveAttribute("aria-checked", "false");
-  await expect(morning).toHaveAttribute("aria-pressed", "false");
   await mode.click();
-  await expect(start).toHaveValue("");
-  await expect(end).toHaveValue("");
+  await expect(morning).toHaveAttribute("aria-pressed", "false");
 });
 
 test("changing tabs clears search conditions and closes the panel", async ({
@@ -171,4 +167,62 @@ test("Enter in the cost field leaves a draft keyword unsubmitted", async ({
   await keyword.press("Enter");
   await expect(results).not.toHaveText(before);
   await expect(page.getByRole("article")).toContainText("工房");
+});
+
+test("applied schedule chips remove only the selected value", async ({
+  page,
+}) => {
+  const panel = button(page, "日程を指定する");
+  const summary = page.getByRole("list", { name: "適用中の絞り込み条件" });
+  await panel.click();
+  await button(page, "月").click();
+  await button(page, "火").click();
+  await button(page, "1限").click();
+  await button(page, "2限").click();
+  await panel.click();
+
+  const groups = summary.getByRole("listitem");
+  await expect(groups).toHaveCount(2);
+  await expect(
+    groups.first().getByRole("button", { name: /^曜日/ }),
+  ).toHaveCount(2);
+  await expect(
+    groups.last().getByRole("button", { name: /^時間帯/ }),
+  ).toHaveCount(2);
+  await button(page, "曜日 月を解除").press("Enter");
+  await expect(button(page, "曜日 火を解除")).toBeFocused();
+  await button(page, "時間帯 1限を解除").click();
+  await panel.click();
+  await expect(button(page, "月")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "火")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "1限")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "2限")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("removing an unrelated time chip keeps the explicitly selected overlapping slot", async ({
+  page,
+}) => {
+  const panel = button(page, "日程を指定する");
+  await panel.click();
+  const mode = page.getByRole("switch", { name: "時刻で指定" });
+  await mode.click();
+  await page.getByLabel("終了時間", { exact: true }).fill("11:00");
+  await page.getByLabel("開始時間", { exact: true }).fill("09:00");
+  await mode.click();
+  const overlapping = button(page, "1限");
+  await overlapping.click();
+  await button(page, "3限").click();
+
+  await panel.click();
+  await button(page, "時間帯 3限を解除").click();
+  await panel.click();
+  await expect(overlapping).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "3限")).toHaveAttribute("aria-pressed", "false");
+  const retained = page.getByRole("list", {
+    name: "時間割に当てはまらない適用中の時間帯",
+  });
+  await expect(retained).toHaveText("09:00〜11:00");
+  await overlapping.click();
+  await expect(overlapping).toHaveAttribute("aria-pressed", "false");
+  await expect(retained).toHaveText("09:00〜11:00");
 });

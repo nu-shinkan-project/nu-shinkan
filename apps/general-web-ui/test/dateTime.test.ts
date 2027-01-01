@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { text } from "../src/text";
 
 it("uses the weekday of the published Japanese calendar date", () => {
-  expect(text.weekday("2026-01-01")).toBe("木");
+  expect(text.weekday("2026-01-02")).toBe("金");
   expect(text.weekday("2024-02-29")).toBe("木");
 });
 

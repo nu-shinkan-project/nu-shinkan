@@ -6,6 +6,14 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 const approximateYen = ({ cost }: { cost: number }) =>
   `約${new Intl.NumberFormat("ja-JP").format(cost)}円`;
 
+const dayHeading = (date: string) => {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
+};
+
+const eventTime = ({ start, end }: { start: string; end: string | null }) =>
+  `${start}〜${end ?? ""}`;
+
 export const ja = {
   organizationProfile: {
     about: "私たちについて",
@@ -22,6 +30,36 @@ export const ja = {
     heading: "掲載イベント",
     count: ({ count }: { count: number }) => `${count}件`,
     empty: "掲載イベントはありません。",
+    noUpcoming: "終了していないイベントはありません。",
+    instructions: "イベントを選ぶと、詳細が開きます。",
+    open: ({
+      date,
+      start,
+      end,
+      name,
+      finished,
+    }: {
+      date: string;
+      start: string;
+      end: string | null;
+      name: string;
+      finished: boolean;
+    }) =>
+      `${dayHeading(date)} ${eventTime({ start, end })} ${name}の詳細を開く${finished ? "（終了済み）" : ""}`,
+  },
+  eventDetails: {
+    heading: ({ organizationName }: { organizationName: string }) =>
+      `${organizationName} / イベント詳細`,
+    date: "開催日",
+    time: "開催時間",
+    place: "開催場所",
+    participation: "参加方法・ご案内",
+    registration: ({ requirement }: { requirement: string }) =>
+      `事前申込：${requirement}`,
+    noDescription: "説明は未掲載です。",
+    close: "×",
+    closeLabel: "イベント詳細を閉じる",
+    viewOrganization: "団体詳細を見る",
   },
   annualActivityCost: ({ cost }: { cost: number }) =>
     `年間活動費 ${approximateYen({ cost })}`,
@@ -45,8 +83,8 @@ export const ja = {
   search: "検索",
   filterSummary: {
     activeConditions: "適用中の絞り込み条件",
-    condition: ({ label, value }: { label: string; value: string }) =>
-      `${label}：${value}`,
+    remove: ({ label, value }: { label: string; value: string }) =>
+      `${label} ${value}を解除`,
   },
   schedule: {
     weekdaySummary: "曜日",
@@ -109,7 +147,6 @@ export const ja = {
     annual: "年間",
     yenLimit: "円以下",
   },
-  clear: "条件をクリア",
   keyword: "キーワード検索",
   placeholder: [
     "イベント名・部活・サークル名・タグ",
@@ -121,8 +158,6 @@ export const ja = {
   organization: "部活・サークル",
   tagLabel: ({ tag }: { tag: string }) => `# ${tag}`,
   tagCount: ({ count }: { count: number }) => `${count}件`,
-  tagChip: ({ tag }: { tag: string }) => `# ${tag} ×`,
-  organizationChip: ({ name }: { name: string }) => `${name} ×`,
   filterOrganization: "部活・サークルで絞る",
   includeFinished: "終了済みのイベントも含む",
   finished: "終了済み",
@@ -145,7 +180,7 @@ export const ja = {
     count: number;
     total: number;
   }) =>
-    `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
+    `${mode ? "部活・サークル" : "イベント"} (${count === total ? `全${total}件` : count + "/" + total + "件"})`,
   agenda: {
     label: "イベント日別一覧",
     strip: "日付を選択（左右にスクロール）",
@@ -153,6 +188,8 @@ export const ja = {
     today: "今日",
     previous: "1つ前",
     goToday: "今日へ移動",
+    revealSelected: ({ date }: { date: string }) =>
+      `選択中の${date}を日付列に表示`,
     end: ["これ以降は", "ありません"],
     empty: "この日の条件に一致するイベントはありません。",
     count: ({ count }: { count: number }) => `${count}件`,
@@ -165,11 +202,9 @@ export const ja = {
     return `${month}/${day}`;
   },
   weekday: (date: string) => weekday.format(new Date(date)),
-  dayHeading: (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
-  },
-  eventTime: ({ start, end }: { start: string; end: string | null }) =>
-    `${start}〜${end ?? ""}`,
+  dayHeading,
+  eventTime,
+  eventDates: ({ date, endDate }: { date: string; endDate: string }) =>
+    `${dayHeading(date)}〜${dayHeading(endDate)}`,
   unavailable: "現在、掲載情報を取得できません。",
 };

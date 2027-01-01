@@ -1,3 +1,5 @@
+import { FilterPanel } from "@/components/FilterPanel/FilterPanel";
+import { FilterChips } from "@/components/SearchPanel/FilterChips";
 import { text } from "@/text";
 import { useRef, useState } from "react";
 import {
@@ -44,19 +46,44 @@ export function ScheduleFilter({
     projectTimetable(schedule.ranges),
   );
 
-  function updateRows(next: RangeRow[]) {
+  function updateRows(next: RangeRow[], projection?: typeof projected) {
     const ranges = customRanges(next);
     setRows(next);
-    setProjected(projectTimetable(ranges));
+    setProjected(projection ?? projectTimetable(ranges));
     onChange({ ...schedule, ranges });
   }
 
   function removeRow(id: number) {
     const remaining = rows.filter((row) => row.id !== id);
+    const removedRow = rows.find((row) => row.id === id);
+    const removed = removedRow && resolveTimeRange(removedRow);
+    const projectedRanges = [...projected.periods, ...projected.custom];
+    const sameRange = (a: TimeRange, b: TimeRange) =>
+      a.start === b.start && a.end === b.end;
+
+    // When the rows came from the timetable, preserve the distinction between
+    // explicit slots and retained ranges even if they overlap.
+    const projection =
+      removed?.status === "valid" &&
+      projectedRanges.length === schedule.ranges.length &&
+      projectedRanges.every((range, index) =>
+        sameRange(range, schedule.ranges[index]),
+      )
+        ? {
+            periods: projected.periods.filter(
+              (range) => !sameRange(range, removed.range),
+            ),
+            custom: projected.custom.filter(
+              (range) => !sameRange(range, removed.range),
+            ),
+          }
+        : undefined;
+
     updateRows(
       remaining.length
         ? remaining
         : [{ id: nextId.current++, start: "", end: "" }],
+      projection,
     );
   }
 
@@ -70,8 +97,35 @@ export function ScheduleFilter({
     onChange({ ...schedule, ranges });
   }
 
+  const chips = {
+    weekdays: schedule.weekdays.map((day) => ({
+      label: labels.weekdaySummary,
+      value: labels.weekdays[day],
+      remove: () =>
+        onChange({ ...schedule, weekdays: toggle(schedule.weekdays, day) }),
+    })),
+    times: rows.flatMap((row) => {
+      const result = resolveTimeRange(row);
+      if (result.status !== "valid") return [];
+      const { range } = result;
+      const slot = periods.find(
+        (key) =>
+          timetable[key].start === range.start &&
+          timetable[key].end === range.end,
+      );
+      return [
+        {
+          key: row.id,
+          label: labels.timeSummary,
+          value: slot ? labels.periods[slot] : text.eventTime(range),
+          remove: () => removeRow(row.id),
+        },
+      ];
+    }),
+  };
+
   return (
-    <>
+    <FilterPanel label={labels.expand} summary={<FilterChips rows={chips} />}>
       <div
         className={styles.weekdays}
         role="group"
@@ -164,7 +218,7 @@ export function ScheduleFilter({
           )}
         </>
       )}
-      <div className={styles.guidance}>
+      <div className={styles.guidance} data-schedule-guidance="">
         {custom && (
           <>
             <p>{labels.rangeGuidance}</p>
@@ -173,7 +227,7 @@ export function ScheduleFilter({
         )}
         <p>{labels.guidance}</p>
       </div>
-    </>
+    </FilterPanel>
   );
 }
 

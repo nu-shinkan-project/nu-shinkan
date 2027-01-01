@@ -3,11 +3,10 @@ import { OrganizationFilter } from "@/components/OrganizationFilter/Organization
 import { ScheduleFilter } from "@/components/ScheduleFilter/ScheduleFilter";
 import { KeywordSearch } from "@/components/KeywordSearch/KeywordSearch";
 import { useState } from "react";
-import { timetable, type Schedule } from "@/schedule";
+import { FilterChips } from "./FilterChips";
 import { text } from "@/text";
 import type { Filters, Organization } from "@/search";
 import styles from "./SearchPanel.module.css";
-import chipStyles from "./SearchChip.module.css";
 
 export function SearchPanel({
   mode,
@@ -20,21 +19,7 @@ export function SearchPanel({
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
-  const [resetKey, setResetKey] = useState(0);
-  const conditions =
-    mode === 0
-      ? scheduleConditions(filters.schedule)
-      : organizationConditions(filters);
-  const activeConditions = conditions.flatMap(([label, value]) =>
-    value ? [text.filterSummary.condition({ label, value })] : [],
-  );
-
-  function clearPanel() {
-    setResetKey((key) => key + 1);
-    const { keyword, tags, organization } = filters;
-    setFilters({ keyword, tags, organization });
-  }
-
+  const [customCost, setCustomCost] = useState(false);
   return (
     <div className={styles.panel} role="search" aria-label={text.search}>
       <KeywordSearch
@@ -43,77 +28,87 @@ export function SearchPanel({
         filters={filters}
         setFilters={setFilters}
       />
-      <FilterPanel
-        onClear={clearPanel}
-        summary={
-          activeConditions.length > 0 && (
-            <ul
-              className={styles.summary}
-              aria-label={text.filterSummary.activeConditions}
-            >
-              {activeConditions.map((condition) => (
-                <li className={chipStyles.chip} key={condition}>
-                  {condition}
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        label={
-          mode === 0 ? text.schedule.expand : text.organizationFilter.expand
-        }
-      >
-        {mode === 0 ? (
-          <ScheduleFilter
-            key={resetKey}
-            schedule={filters.schedule}
-            onChange={(schedule) => setFilters({ ...filters, schedule })}
-          />
-        ) : (
+      {mode === 0 ? (
+        <ScheduleFilter
+          schedule={filters.schedule}
+          onChange={(schedule) => setFilters({ ...filters, schedule })}
+        />
+      ) : (
+        <FilterPanel
+          label={text.organizationFilter.expand}
+          summary={
+            <FilterChips
+              rows={organizationChips(filters, setFilters, () =>
+                setCustomCost(false),
+              )}
+            />
+          }
+        >
           <OrganizationFilter
-            key={resetKey}
             filters={filters}
+            custom={customCost}
+            setCustom={setCustomCost}
             onChange={setFilters}
           />
-        )}
-      </FilterPanel>
+        </FilterPanel>
+      )}
     </div>
   );
 }
 
-function organizationConditions(filters: Filters) {
+function organizationChips(
+  filters: Filters,
+  setFilters: (filters: Filters) => void,
+  clearCustomCost: () => void,
+) {
   const labels = text.organizationFilter;
-  return [
-    [labels.category, filters.category],
-    [labels.affiliation, filters.affiliation],
-    [labels.frequencySummary, filters.frequencies?.join("、")],
-    [
-      labels.cost,
-      filters.maxAnnualCost === undefined
-        ? undefined
-        : filters.maxAnnualCost === 0
-          ? labels.free
-          : labels.limit({ amount: filters.maxAnnualCost }),
-    ],
-  ] as const;
-}
+  const { category, affiliation, frequencies, maxAnnualCost } = filters;
 
-function scheduleConditions(schedule?: Schedule) {
-  const labels = text.schedule;
-  const periodKeys = Object.keys(timetable) as (keyof typeof timetable)[];
-  return [
-    [
-      labels.weekdaySummary,
-      schedule?.weekdays.map((day) => labels.weekdays[day]).join("、"),
+  return {
+    classification: [
+      ...(category
+        ? [
+            {
+              label: labels.category,
+              value: category,
+              remove: () => setFilters({ ...filters, category: undefined }),
+            },
+          ]
+        : []),
+      ...(affiliation
+        ? [
+            {
+              label: labels.affiliation,
+              value: affiliation,
+              remove: () => setFilters({ ...filters, affiliation: undefined }),
+            },
+          ]
+        : []),
     ],
-    [
-      labels.timeSummary,
-      schedule?.ranges
-        .map((range) => {
-          const period = periodKeys.find((key) => timetable[key] === range);
-          return period ? labels.periods[period] : text.eventTime(range);
-        })
-        .join("、"),
-    ],
-  ] as const;
+    frequency: (frequencies ?? []).map((value) => ({
+      label: labels.frequencySummary,
+      value,
+      remove: () =>
+        setFilters({
+          ...filters,
+          frequencies: frequencies?.filter((frequency) => frequency !== value),
+        }),
+    })),
+    cost:
+      maxAnnualCost === undefined
+        ? []
+        : [
+            {
+              label: labels.cost,
+              value:
+                maxAnnualCost === 0
+                  ? labels.free
+                  : labels.limit({ amount: maxAnnualCost }),
+              remove: () => {
+                clearCustomCost();
+                setFilters({ ...filters, maxAnnualCost: undefined });
+              },
+            },
+          ],
+  };
 }

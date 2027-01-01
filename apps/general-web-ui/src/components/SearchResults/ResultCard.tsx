@@ -1,3 +1,4 @@
+import { OrganizationIcon } from "@/components/OrganizationIcon/OrganizationIcon";
 import { ListingName } from "@/components/ListingName/ListingName";
 import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
@@ -9,27 +10,43 @@ export function ResultCard({
   organization,
   event,
   finished,
-}: Entry & { finished?: boolean }) {
-  if (!event) return null;
-
+  onOpenEvent,
+}: Required<Entry> & {
+  finished?: boolean;
+  onOpenEvent: (entry: Required<Entry>, opener: HTMLButtonElement) => void;
+}) {
   return (
     <article className={styles.card} data-finished={finished || undefined}>
       <EventDate date={event.date} className={styles.date} />
       <div className={styles.eventContent}>
         <h4>
-          <ListingName name={event.name} />
-          {finished && <span className="sr">{text.finished}</span>}
+          <button
+            type="button"
+            className={styles.eventButton}
+            aria-haspopup="dialog"
+            onClick={(click) =>
+              onOpenEvent({ organization, event }, click.currentTarget)
+            }
+          >
+            <ListingName name={event.name} />
+            {finished && <span className="sr">{text.finished}</span>}
+          </button>
         </h4>
-        <Link
-          className={styles.organizationLink}
-          to="/organizations/$organizationId"
-          params={{ organizationId: organization.id }}
-        >
-          <span className={styles.organizationInitial} aria-hidden="true">
-            {Array.from(organization.name)[0]}
-          </span>
-          <ListingName name={organization.name} />
-        </Link>
+        <div className={styles.organizer}>
+          <OrganizationIcon
+            name={organization.name}
+            className={styles.organizationInitial}
+          />
+          <ListingName name={organization.name}>
+            <Link
+              className={styles.organizationLink}
+              to="/organizations/$organizationId"
+              params={{ organizationId: organization.id }}
+            >
+              {organization.name}
+            </Link>
+          </ListingName>
+        </div>
         <p>{event.description}</p>
         <div>
           <div className={styles.time}>

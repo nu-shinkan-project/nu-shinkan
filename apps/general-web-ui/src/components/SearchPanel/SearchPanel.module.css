@@ -11,16 +11,25 @@
     padding: var(--nu-semantic-space-gutter);
   }
 }
+.panel:has([data-schedule-guidance]:not([hidden] *)) {
+  padding-block-end: var(--nu-semantic-space-stack);
+}
+
 .panel :focus-visible {
   outline-color: var(--nu-component-search-foreground);
   outline-offset: var(--nu-semantic-stroke-strong);
 }
 
 .summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nu-semantic-space-inline);
+  display: grid;
+  gap: var(--nu-primitive-space-4);
   margin: var(--nu-semantic-space-inline) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-primitive-space-4);
 }

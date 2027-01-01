@@ -1,3 +1,4 @@
+import { OrganizationIcon } from "@/components/OrganizationIcon/OrganizationIcon";
 import { ListingName } from "@/components/ListingName/ListingName";
 import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
 import { text } from "@/text";
@@ -40,11 +41,12 @@ export function OrganizationProfile({
       />
       <div className={styles.content}>
         <div className={styles.title}>
-          <span className={styles.initial} aria-hidden="true">
-            {Array.from(organization.name)[0]}
-          </span>
+          <OrganizationIcon
+            name={organization.name}
+            className={styles.initial}
+          />
           <div className={styles.titleText}>
-            <h1>
+            <h1 tabIndex={-1}>
               <ListingName name={organization.name} />
             </h1>
             <p>

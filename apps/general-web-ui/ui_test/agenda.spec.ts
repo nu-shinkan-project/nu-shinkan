@@ -11,13 +11,16 @@ test("page scrolling pins the strip and the logo returns to search with the sele
   page,
 }) => {
   await openAgenda(page);
+  await expect(page.getByRole("heading", { name: /^イベント / })).toHaveText(
+    /^イベント \(全[1-9]\d*件\)$/,
+  );
   const list = page.getByRole("region", { name: "日別イベント一覧" });
   const strip = page.getByRole("group", { name: /日付を選択/ });
   const second = strip.getByRole("button", { name: /4月2日/ });
-  const heading = list.getByRole("heading", { name: /4月2日/ });
-  await expect(heading).toBeVisible();
+  const day = list.locator('[data-day="2026-04-02"]');
+  await expect(day).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await heading.evaluate((el) =>
+  await day.evaluate((el) =>
     window.scrollBy(0, el.getBoundingClientRect().top),
   );
   await expect(second).toHaveAttribute("aria-pressed", "true");
@@ -31,37 +34,39 @@ test("page scrolling pins the strip and the logo returns to search with the sele
   );
 });
 
-test("horizontal scrolling moves the agenda both before and after pinning", async ({
+test("browsing dates preserves the selection and the badge reveals it in place", async ({
   page,
 }) => {
   await openAgenda(page);
   const strip = page.getByRole("group", { name: /日付を選択/ });
-  const move = (days: number) =>
-    strip.evaluate((row, delta) => {
-      const [a, b] = row.querySelectorAll("button");
-      row.scrollLeft += delta * (b.offsetLeft - a.offsetLeft);
-    }, days);
-  await move(1);
-  await expect(page.locator("[data-day]").first()).toHaveAttribute(
+  const list = page.getByRole("region", { name: "日別イベント一覧" });
+  const day = strip.getByRole("button", { name: /4月3日/ });
+  const scrollLeft = () => strip.evaluate((row) => row.scrollLeft);
+
+  const initial = await scrollLeft();
+  await day.click();
+  await expect(day).toHaveAttribute("aria-pressed", "true");
+  expect(await scrollLeft()).toBe(initial);
+
+  await strip.evaluate((row) => row.scrollBy(row.clientWidth, 0));
+  const badge = page.getByRole("button", {
+    name: /選択中の.*4月3日.*日付列に表示/,
+  });
+  await expect(badge).toBeVisible();
+  await expect(day).toHaveAttribute("aria-pressed", "true");
+  const firstDay = await list
+    .locator("[data-day]")
+    .first()
+    .getAttribute("data-day");
+  const scrollY = await page.evaluate(() => window.scrollY);
+  await badge.click();
+  await expect(day).toBeFocused();
+  await expect(badge).toBeHidden();
+  await expect(list.locator("[data-day]").first()).toHaveAttribute(
     "data-day",
-    "2026-04-02",
+    firstDay!,
   );
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-  await strip.getByRole("button", { name: /4月3日/ }).click();
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-  await strip.evaluate((row) => row.scrollIntoView());
-  const before = await page.evaluate(() => scrollY);
-  await move(1);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  await expect(
-    strip.getByRole("button", { name: /4月4日.*0件/ }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("heading", { name: /4月4日/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /4月5日/ })).toBeInViewport();
-  await move(-1);
-  await expect(
-    strip.getByRole("button", { pressed: true }),
-  ).toHaveAccessibleName(/4月3日/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
 });
 
 test("including finished events changes both counts and exposes previous matches", async ({
@@ -111,9 +116,16 @@ test("今日 returns focus and restarts the list after browsing past events", as
     .check();
   await yesterday.click();
   await expect(first).toHaveText(/12月31日/);
-  await strip.evaluate((el) => {
-    el.scrollLeft = 0;
+  // Show the shortcut by browsing far enough to leave today off-screen.
+  await today.evaluate((button) => {
+    const row = button.parentElement!;
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    row.scrollLeft +=
+      button.getBoundingClientRect().right -
+      row.getBoundingClientRect().left +
+      gap;
   });
+  await expect(yesterday).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "今日へ移動" }).click();
   await expect(today).toBeFocused();
   await expect(today).toHaveAttribute("aria-pressed", "true");
@@ -123,6 +135,7 @@ test("今日 returns focus and restarts the list after browsing past events", as
 test("the end message follows the final date and event, not an intermediate batch", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   await openAgenda(page, "2026-12-30T12:00:00+09:00");
   const strip = page.getByRole("group", {
     name: "日付を選択（左右にスクロール）",
@@ -141,15 +154,18 @@ test("the end message follows the final date and event, not an intermediate batc
       return last.count();
     })
     .toBe(1);
-  // Keep the last date visible without selecting it through horizontal scrolling.
-  const earlier = strip.getByRole("button", { name: /2027年1月10日/ });
-  await earlier.evaluate((button) => {
+  await expect(strip.getByText(end)).toBeInViewport({ ratio: 0.99 });
+  // Keep the final date near the right edge with one gap of clearance for rounding.
+  await last.evaluate((button) => {
     const row = button.parentElement!;
+    const gap = parseFloat(getComputedStyle(row).columnGap);
     row.scrollLeft +=
-      button.getBoundingClientRect().left - row.getBoundingClientRect().left;
+      button.getBoundingClientRect().right -
+      row.getBoundingClientRect().right +
+      gap;
   });
-  await expect(earlier).toHaveAttribute("aria-pressed", "true");
   await expect(last).toBeInViewport({ ratio: 0.99 });
+  const left = await strip.evaluate((row) => row.scrollLeft);
   const pinned = (await strip.boundingBox())!.y;
   await last.click();
   await expect(list.locator("[data-day]").first()).toHaveAttribute(
@@ -159,7 +175,7 @@ test("the end message follows the final date and event, not an intermediate batc
   await expect
     .poll(async () => Math.abs((await strip.boundingBox())!.y - pinned))
     .toBeLessThanOrEqual(1);
-  await expect(strip.getByText(end)).toBeInViewport({ ratio: 0.99 });
+  expect(await strip.evaluate((row) => row.scrollLeft)).toBe(left);
   await expect(list.getByText(end)).toBeInViewport();
   await expect(list.getByRole("article").last()).toBeInViewport();
 });
