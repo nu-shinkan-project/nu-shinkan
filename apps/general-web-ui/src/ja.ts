@@ -188,6 +188,8 @@ export const ja = {
     today: "今日",
     previous: "1つ前",
     goToday: "今日へ移動",
+    revealSelected: ({ date }: { date: string }) =>
+      `選択中の${date}を日付列に表示`,
     end: ["これ以降は", "ありません"],
     empty: "この日の条件に一致するイベントはありません。",
     count: ({ count }: { count: number }) => `${count}件`,

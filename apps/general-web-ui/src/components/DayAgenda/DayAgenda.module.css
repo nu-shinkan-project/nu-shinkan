@@ -4,7 +4,10 @@
   gap: var(--nu-semantic-space-inline);
 }
 .row {
-  --year-height: 28px;
+  --shortcut-height: calc(
+    var(--nu-primitive-space-32) + var(--nu-primitive-space-4)
+  );
+  --year-height: var(--shortcut-height);
   container-type: inline-size;
   position: sticky;
   top: var(--compact-height);
@@ -12,10 +15,10 @@
   background: var(--nu-semantic-color-canvas);
 }
 .strip {
-  --min-date: 64px;
   overflow-anchor: none;
   overflow-x: auto;
-  padding: calc(var(--year-height) + var(--nu-semantic-space-inline)) 0
+  scrollbar-width: none;
+  padding: calc(var(--year-height) + var(--nu-primitive-space-4)) 0
     var(--nu-semantic-space-inline);
   padding-inline-end: var(--trailing-space);
 }
@@ -46,13 +49,15 @@
   border: var(--nu-semantic-stroke-thin) solid transparent;
   border-radius: var(--nu-semantic-radius-control);
   cursor: pointer;
-  padding: 6px 2px;
+  padding: var(--nu-primitive-space-4) 2px;
 }
 .strip button {
   min-width: 0;
   border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
   flex: 0 0 var(--date-width);
-  line-height: 1.4;
+  padding-block: calc(var(--nu-primitive-space-12) / 2);
+  font-size: var(--nu-semantic-type-label-font-size);
+  line-height: 1.25;
 }
 .strip button > * {
   display: block;
@@ -88,7 +93,7 @@
 }
 .strip b {
   white-space: nowrap;
-  font-size: var(--nu-semantic-type-title-font-size);
+  font-size: var(--nu-semantic-type-body-font-size);
 }
 .row button[aria-pressed="true"] {
   color: var(--nu-component-chip-selected-foreground);
@@ -107,32 +112,55 @@
   box-shadow: inset 0 0 0 var(--nu-semantic-stroke-thin)
     var(--nu-semantic-color-muted);
 }
-.row .today {
+.row .shortcut,
+.row .selectedDateBadge {
+  min-block-size: var(--shortcut-height);
+  padding-inline: var(--nu-semantic-space-inline);
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+
+.row .shortcut {
   z-index: 2;
   background: var(--nu-component-search-selected);
   color: var(--nu-component-search-on-selected);
-  border-color: transparent;
   position: absolute;
   right: 0;
-  top: calc(var(--year-height) / 2);
-  transform: translateY(-50%);
-  font-size: var(--nu-semantic-type-support-font-size);
-  padding: var(--nu-primitive-space-4) var(--nu-semantic-space-inline);
+  top: 0;
 }
-.row .today[data-left] {
+
+.row .shortcut[data-left] {
   right: auto;
   left: 0;
 }
+
+.selectedDateRow {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(
+    var(--nu-primitive-space-32) + var(--nu-primitive-space-4)
+  );
+  padding-block-end: var(--nu-primitive-space-4);
+}
+
+.row .selectedDateBadge {
+  background: var(--nu-component-button-primary-background);
+  color: var(--nu-component-button-primary-foreground);
+}
+
+.row .selectedDateBadge[data-side="right"] {
+  margin-inline-start: auto;
+}
+
 .row:has([data-left]) .years span {
   padding-inline-start: max(0px, calc(5rem - var(--year-left)));
   min-width: calc(3rem + max(0px, calc(5rem - var(--year-left))));
 }
-.row:has(.today:not([data-left])) .years span {
+.row:has(.shortcut:not([data-left])) .years span {
   --year-end: calc(100cqi - 4.5rem);
   transform: translateX(min(var(--year-left), var(--year-end) - 3rem));
   max-width: max(3rem, var(--year-end) - var(--year-left));
 }
-.row:has(.today:not([data-left])) .years span:has(~ span:not([hidden])) {
+.row:has(.shortcut:not([data-left])) .years span:has(~ span:not([hidden])) {
   max-width: calc(var(--year-end) - 3rem);
 }
 .list {
@@ -151,4 +179,10 @@
 }
 .day p {
   margin-bottom: var(--nu-semantic-space-gutter);
+}
+
+@media (max-width: 680px) {
+  .strip {
+    gap: var(--nu-primitive-space-4);
+  }
 }
