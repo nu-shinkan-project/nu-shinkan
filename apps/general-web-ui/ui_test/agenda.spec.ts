@@ -114,12 +114,18 @@ test("今日 returns focus and restarts the list after browsing past events", as
   await page
     .getByRole("checkbox", { name: "終了済みのイベントも含む" })
     .check();
-  await strip.evaluate((el) => {
-    el.scrollLeft = 0;
-  });
-  await expect(yesterday).toBeInViewport({ ratio: 0.99 });
   await yesterday.click();
   await expect(first).toHaveText(/12月31日/);
+  // Show the shortcut by browsing far enough to leave today off-screen.
+  await today.evaluate((button) => {
+    const row = button.parentElement!;
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    row.scrollLeft +=
+      button.getBoundingClientRect().right -
+      row.getBoundingClientRect().left +
+      gap;
+  });
+  await expect(yesterday).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "今日へ移動" }).click();
   await expect(today).toBeFocused();
   await expect(today).toHaveAttribute("aria-pressed", "true");
@@ -149,11 +155,14 @@ test("the end message follows the final date and event, not an intermediate batc
     })
     .toBe(1);
   await expect(strip.getByText(end)).toBeInViewport({ ratio: 0.99 });
-  // Bring the last date into the right side of the strip before clicking it.
+  // Keep the final date near the right edge with one gap of clearance for rounding.
   await last.evaluate((button) => {
     const row = button.parentElement!;
+    const gap = parseFloat(getComputedStyle(row).columnGap);
     row.scrollLeft +=
-      button.getBoundingClientRect().right - row.getBoundingClientRect().right;
+      button.getBoundingClientRect().right -
+      row.getBoundingClientRect().right +
+      gap;
   });
   await expect(last).toBeInViewport({ ratio: 0.99 });
   const left = await strip.evaluate((row) => row.scrollLeft);
