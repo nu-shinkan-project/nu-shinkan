@@ -8,6 +8,7 @@ const sendErrors: Record<SendError, string> = {
 };
 
 export const ja = {
+  siteName: "名大新歓まとめ 管理",
   signup: {
     title: "アカウント登録",
     lead: "連絡用メールアドレスに認証コードを送ります。届いたコードを入力して登録を進めてください。",

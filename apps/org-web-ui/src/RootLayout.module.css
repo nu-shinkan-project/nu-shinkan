@@ -1,11 +1,15 @@
+/* スクロール前のヘッダー。スクロールしたら共通の CompactHeader に切り替える */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: var(--nu-primitive-space-12) var(--nu-semantic-space-gutter);
   background: var(--nu-semantic-color-surface);
   border-bottom: var(--nu-semantic-stroke-thin) solid
-    var(--nu-semantic-color-border);
+    var(--nu-semantic-color-divider);
 }
 
-.logo {
+.header img {
   display: block;
   width: auto;
   height: var(--nu-primitive-space-48);

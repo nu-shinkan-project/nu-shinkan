@@ -2,7 +2,14 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/org-icon.svg" />
+    <script type="module">
+      import favicon from "@repo/ui/brand/org-favicon.svg";
+      const icon = document.createElement("link");
+      icon.rel = "icon";
+      icon.type = "image/svg+xml";
+      icon.href = favicon;
+      document.head.append(icon);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       if (matchMedia("(prefers-color-scheme: dark)").matches)
