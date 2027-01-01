@@ -4,9 +4,7 @@
   gap: var(--nu-semantic-space-inline);
 }
 .row {
-  --shortcut-height: calc(
-    var(--nu-primitive-space-32) + var(--nu-primitive-space-4)
-  );
+  --shortcut-height: var(--nu-primitive-space-32);
   --year-height: var(--shortcut-height);
   container-type: inline-size;
   position: sticky;
@@ -55,7 +53,7 @@
   min-width: 0;
   border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
   flex: 0 0 var(--date-width);
-  padding-block: calc(var(--nu-primitive-space-12) / 2);
+  padding-block: var(--nu-primitive-space-8);
   font-size: var(--nu-semantic-type-label-font-size);
   line-height: 1.25;
 }
@@ -116,7 +114,7 @@
 .row .selectedDateBadge {
   min-block-size: var(--shortcut-height);
   padding-inline: var(--nu-semantic-space-inline);
-  font-size: var(--nu-semantic-type-support-font-size);
+  font-size: var(--nu-semantic-type-label-font-size);
 }
 
 .row .shortcut {
