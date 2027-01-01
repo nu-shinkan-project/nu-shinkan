@@ -53,7 +53,11 @@ test("horizontal scrolling moves the agenda both before and after pinning", asyn
   const before = await page.evaluate(() => scrollY);
   await move(1);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  await expect(page.getByRole("heading", { name: /4月4日/ })).toBeInViewport();
+  await expect(
+    strip.getByRole("button", { name: /4月4日.*0件/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: /4月4日/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /4月5日/ })).toBeInViewport();
   await move(-1);
   await expect(
     strip.getByRole("button", { pressed: true }),

@@ -453,7 +453,7 @@ it.each(["preview", "staging", "release"] as const)(
       { binding: "EXTERNAL", service: `native-external-${profile}` },
     ]);
     expect(readFileSync(join(root, "apps/a/.env.production"), "utf8")).toBe(
-      `VITE_NATIVE="keep"\nVITE_SHARED="package"\nVITE_API="${url}"`,
+      `VITE_NATIVE="keep"\nVITE_SHARED="package"\nVITE_API="${url}"\nVITE_DEPLOY_CHANNEL="${channel}"`,
     );
     expect(readFileSync(join(root, "apps/a/wrangler.jsonc"), "utf8")).toBe(
       original,
@@ -500,7 +500,7 @@ it.each(["dotenv", "wrangler", "neither"])(
     expect(existsSync(join(root, "apps/b/wrangler.deploy.jsonc"))).toBe(false);
     if (format === "dotenv")
       expect(readFileSync(join(root, "apps/a/.env.production"), "utf8")).toBe(
-        'VITE_API="https://b-staging.nushinkan2.workers.dev/"',
+        'VITE_API="https://b-staging.nushinkan2.workers.dev/"\nVITE_DEPLOY_CHANNEL="preview"',
       );
     if (format === "wrangler")
       expect(

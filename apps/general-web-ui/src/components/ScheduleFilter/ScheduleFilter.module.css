@@ -13,6 +13,20 @@
   margin-top: var(--nu-semantic-space-inline);
 }
 
+.retained {
+  margin-top: var(--nu-semantic-space-inline);
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+
+.retained ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-semantic-space-inline);
+  margin: 0 0 var(--nu-primitive-space-4);
+  padding: 0;
+  list-style: none;
+}
+
 .guidance {
   margin-top: var(--nu-semantic-space-stack);
   width: fit-content;
@@ -99,24 +113,144 @@
   min-width: 44px;
 }
 
-.error {
+.ranges .add {
+  justify-self: center;
+  width: 44px;
+  height: 44px;
+  border: var(--nu-primitive-space-4) solid transparent;
+  background: var(--nu-component-search-selected);
+  background-clip: padding-box;
+  color: var(--nu-component-search-on-selected);
+  font-size: var(--nu-semantic-type-title-font-size);
+}
+
+.timeField {
+  position: relative;
+  min-width: 0;
+}
+
+.timeControl {
+  display: flex;
+  min-width: 0;
+  border-radius: var(--nu-component-input-radius);
   background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+}
+
+.timeControl input {
+  flex: 1;
+  width: 0;
+  background: transparent;
+}
+
+.timeControl input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.timeControl .pickerTrigger {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  min-width: 0;
+  border-radius: 0 var(--nu-component-input-radius) var(--nu-component-input-radius) 0;
+}
+
+.pickerTrigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.picker {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + var(--nu-primitive-space-4));
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nu-semantic-space-inline);
+  width: max(100%, 10rem);
   padding: var(--nu-semantic-space-inline);
-  border-radius: var(--nu-semantic-radius-control);
-  grid-column: 1 / -1;
-  color: var(--nu-semantic-color-error-text);
+  border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-border);
+  border-radius: var(--nu-component-input-radius);
+  background: var(--nu-component-search-control);
+  color: var(--nu-component-search-control-text);
+}
+
+.timeField[data-end] .picker {
+  inset-inline: auto 0;
+}
+
+.wheelColumn {
+  min-width: 0;
+  text-align: center;
   font-size: var(--nu-semantic-type-support-font-size);
 }
 
+.wheelViewport {
+  --step: 36px;
+  position: relative;
+  margin-top: var(--nu-primitive-space-4);
+  border-radius: var(--nu-semantic-radius-small);
+  background: var(--nu-semantic-color-field);
+}
+
+.wheelViewport::before {
+  content: "";
+  position: absolute;
+  inset: calc(2 * var(--step)) 0 auto;
+  height: var(--step);
+  border-radius: var(--nu-semantic-radius-small);
+  background: var(--nu-component-search-selected);
+  pointer-events: none;
+}
+
+.wheel {
+  position: relative;
+  height: calc(5 * var(--step));
+  padding-block: calc(2 * var(--step));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: inherit;
+}
+
+.wheel [role="option"] {
+  display: grid;
+  place-items: center;
+  height: var(--step);
+  scroll-snap-align: center;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel [aria-selected="true"] {
+  color: var(--nu-component-search-on-selected);
+}
+
+.picker[data-invalid] .wheelViewport::before {
+  background: var(--nu-semantic-color-error-text);
+}
+
+.invalidTime {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--nu-semantic-color-error-text);
+  font-size: var(--nu-semantic-type-label-font-size);
+}
+
+.ranges .picker :focus-visible {
+  outline-color: var(--nu-semantic-color-focus);
+}
+
 @container (width >= 300px) {
-  .range button {
+  .range > button {
     grid-column: 4;
     grid-row: 1;
   }
 }
 
 @container (width < 300px) {
-  .range button {
+  .range > button {
     grid-column: 1 / -1;
     justify-self: end;
   }

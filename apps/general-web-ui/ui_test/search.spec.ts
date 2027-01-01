@@ -43,7 +43,7 @@ test("keyboard suggestions and keyword survive clearing a closed panel", async (
   await expect(page.getByRole("article")).toBeVisible();
 });
 
-test("only the active time method filters results and both retain their inputs", async ({
+test("switching time methods keeps exact and custom search ranges active", async ({
   page,
 }) => {
   await button(page, "日程を指定する").click();
@@ -57,25 +57,72 @@ test("only the active time method filters results and both retain their inputs",
   await expect(event).toHaveCount(0);
   const mode = page.getByRole("switch", { name: "時刻で指定" });
   await mode.click();
-  const start = page.getByLabel("開始時間");
-  const end = page.getByLabel("終了時間");
-  await start.fill("13:00");
-  await expect(event).toBeVisible();
-  await button(page, "時間帯を追加").click();
-  await end.last().fill("10:00");
-  await end.first().fill("12:00");
-  await expect(page.getByRole("alert")).toBeVisible();
+  const start = page.getByLabel("開始時間", { exact: true });
+  const end = page.getByLabel("終了時間", { exact: true });
+  await expect(start).toHaveValue("08:45");
+  await expect(end).toHaveValue("10:30");
   await expect(event).toHaveCount(0);
-  await button(page, "時間帯を削除").last().click();
-  await expect(event).toBeVisible();
-  await end.fill("15:00");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await button(page, "終了時間を選ぶ").click();
+  const picker = page.getByRole("group", { name: "終了時間を選ぶ" });
+  const hours = picker.getByRole("listbox", { name: "時" });
+  await hours.evaluate((wheel) => {
+    const item = wheel.firstElementChild!;
+    wheel.scrollTop = 12 * item.getBoundingClientRect().height;
+  });
+  await expect(hours.getByRole("option", { selected: true })).toHaveText("12");
+  await picker.getByRole("listbox", { name: "分" }).press("Home");
+  await picker.getByRole("listbox", { name: "分" }).press("Escape");
+  await expect(end).toHaveValue("12:00");
   await mode.click();
   await expect(morning).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "2限")).toHaveAttribute("aria-pressed", "true");
   await expect(event).toHaveCount(0);
+  await mode.click();
+  await expect(end).toHaveValue("12:00");
+  await end.fill("15:00");
+  await start.fill("13:00");
+  await expect(event).toBeVisible();
+  await end.fill("12:00");
+  await expect(end).toHaveValue("");
+  await expect(start).toHaveValue("13:00");
+  await end.fill("15:00");
+  await start.fill("16:00");
+  await expect(start).toHaveValue("");
+  await expect(end).toHaveValue("15:00");
+  await start.fill("13:00");
+  await button(page, "時間帯を追加").click();
+  await end.last().fill("10:00");
+  await button(page, "時間帯を削除").last().click();
+  await expect(event).toBeVisible();
+  await mode.click();
+  const retained = page.getByRole("list", {
+    name: "時間割に当てはまらない適用中の時間帯",
+  });
+  await expect(retained).toHaveText("13:00〜15:00");
+  await expect(event).toBeVisible();
   await mode.click();
   await expect(start).toHaveValue("13:00");
   await expect(end).toHaveValue("15:00");
+  await mode.click();
+  await morning.click();
+  const third = button(page, "3限");
+  await third.click();
+  await expect(retained).toHaveText("13:00〜15:00");
+  await expect(third).toHaveAttribute("aria-pressed", "true");
+  await third.click();
+  await expect(morning).toHaveAttribute("aria-pressed", "true");
+  await expect(event).toBeVisible();
+  await mode.click();
+  await expect(start.first()).toHaveValue("08:45");
+  await expect(end.first()).toHaveValue("10:30");
+  await expect(start.last()).toHaveValue("13:00");
+  await expect(end.last()).toHaveValue("15:00");
+  const remove = button(page, "時間帯を削除");
+  await remove.first().click();
+  await expect(start).toHaveValue("13:00");
+  await remove.click();
+  await expect(start).toHaveValue("");
+  await expect(end).toHaveValue("");
   await button(page, "条件をクリア").click();
   await expect(mode).toHaveAttribute("aria-checked", "false");
   await expect(morning).toHaveAttribute("aria-pressed", "false");

@@ -1,6 +1,6 @@
 .header {
   --compact-width: 168px;
-  --progress: 0;
+  --progress: var(--scroll-progress, 0);
   --remaining: calc(1 - var(--progress));
   --cut: calc(var(--progress) * var(--distance, 0px));
   position: sticky;
@@ -35,7 +35,8 @@
     scale(calc(1 - var(--progress) * var(--shrink, 0)));
 }
 
-.header h1 button {
+.header h1 button,
+.compactBrand {
   display: block;
   width: 100%;
   padding: 0;
@@ -94,7 +95,8 @@
   opacity: clamp(0, 1 - 2.4 * var(--progress), 1);
 }
 
-.header svg {
+.header svg,
+.compactAction svg {
   width: 21px;
   height: 21px;
   flex: none;
@@ -174,6 +176,18 @@
   }
 }
 
-.header nav button:focus-visible {
+.header nav button:focus-visible,
+.compactAction:focus-visible {
   outline-offset: 0;
+}
+
+.compactAction {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nu-semantic-radius-control);
+  background: transparent;
 }

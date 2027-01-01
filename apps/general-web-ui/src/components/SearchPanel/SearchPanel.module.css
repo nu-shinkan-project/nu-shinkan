@@ -15,3 +15,12 @@
   outline-color: var(--nu-component-search-foreground);
   outline-offset: var(--nu-semantic-stroke-strong);
 }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-semantic-space-inline);
+  margin: var(--nu-semantic-space-inline) 0 0;
+  padding: 0;
+  list-style: none;
+}

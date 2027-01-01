@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import {
   eventCutoff,
   matchesSchedule,
+  projectTimetable,
   resolveTimeRange,
   timetable,
 } from "../src/schedule";
@@ -38,6 +39,27 @@ it.each([
     ).toBe(expected);
   },
 );
+
+it("projects the union of overlapping and adjacent ranges onto exact timetable slots", () => {
+  expect(
+    projectTimetable([
+      { start: "10:15", end: "12:00" },
+      { start: "08:45", end: "10:30" },
+      { start: "12:00", end: "13:00" },
+    ]),
+  ).toEqual({
+    periods: [timetable.period1, timetable.period2, timetable.lunch],
+    custom: [],
+  });
+});
+
+it("preserves a partial interval without filling a gap or expanding a slot", () => {
+  const partial = { start: "09:00", end: "10:00" };
+  expect(projectTimetable([timetable.period2, partial])).toEqual({
+    periods: [timetable.period2],
+    custom: [partial],
+  });
+});
 
 it("matches either selected range and excludes the gap between them", () => {
   const ranges = [timetable.period2, timetable.night];

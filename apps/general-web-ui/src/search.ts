@@ -6,8 +6,15 @@ export type Organization = {
   description: string;
   tags: string[];
   category: string;
+  affiliation?: "文サ連所属" | "体育会所属" | "名大祭実行委員";
   frequency: string | null;
   annualCost: number | null;
+  activityTime?: string;
+  activityPlace?: string;
+  headerImageUrl?: string | null;
+  website?: string | null;
+  instagram?: string | null;
+  x?: string | null;
 };
 export type Entry = {
   organization: Organization;
@@ -24,6 +31,7 @@ export type Filters = {
   organization?: Organization;
   schedule?: Schedule;
   category?: string;
+  affiliation?: Organization["affiliation"];
   frequencies?: string[];
   maxAnnualCost?: number;
 };
@@ -48,8 +56,10 @@ export function matches({ organization, event }: Entry, filters: Filters) {
   if (event && filters.schedule && !matchesSchedule(event, filters.schedule))
     return false;
   if (!event) {
-    const { category, frequencies, maxAnnualCost } = filters;
+    const { category, affiliation, frequencies, maxAnnualCost } = filters;
     if (category !== undefined && organization.category !== category)
+      return false;
+    if (affiliation !== undefined && organization.affiliation !== affiliation)
       return false;
     if (
       frequencies?.length &&

@@ -1,6 +1,7 @@
+import chipStyles from "@/components/SearchPanel/SearchChip.module.css";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
-import { ja } from "@/ja";
+import { text } from "@/text";
 import { suggestions, type Filters, type Organization } from "@/search";
 export function KeywordSearch({
   mode,
@@ -46,14 +47,14 @@ export function KeywordSearch({
           <input
             className={styles.keyword}
             role="combobox"
-            aria-label={ja.keyword}
+            aria-label={text.keyword}
             aria-autocomplete="list"
             aria-expanded={expanded}
             aria-controls="options"
             aria-activedescendant={
               expanded && active >= 0 ? "option-" + active : undefined
             }
-            placeholder={ja.placeholder[mode]}
+            placeholder={text.placeholder[mode]}
             value={input}
             onChange={(e) => {
               const value = e.target.value;
@@ -91,12 +92,12 @@ export function KeywordSearch({
             }}
           />
           <div className={styles.popup} hidden={!expanded}>
-            <div id="options" role="listbox" aria-label={ja.candidates}>
+            <div id="options" role="listbox" aria-label={text.candidates}>
               {options.map((item, i) => (
                 <div key={item.kind + item.name}>
                   {item.kind !== options[i - 1]?.kind && (
                     <strong>
-                      {item.kind === "tag" ? ja.tag : ja.organization}
+                      {item.kind === "tag" ? text.tag : text.organization}
                     </strong>
                   )}
                   <button
@@ -109,24 +110,28 @@ export function KeywordSearch({
                     onClick={() => choose(item)}
                   >
                     {item.kind === "tag"
-                      ? ja.tagLabel({ tag: item.name })
+                      ? text.tagLabel({ tag: item.name })
                       : item.name}
                     <small>
                       {item.kind === "tag"
-                        ? ja.tagCount({ count: item.count })
-                        : ja.filterOrganization}
+                        ? text.tagCount({ count: item.count })
+                        : text.filterOrganization}
                     </small>
                   </button>
                 </div>
               ))}
             </div>
-            {!options.length && ja.noSuggestions}
+            {!options.length && text.noSuggestions}
           </div>
           <span className="sr" role="status">
-            {expanded ? ja.announce({ count: options.length }) : ""}
+            {expanded ? text.announce({ count: options.length }) : ""}
           </span>
         </div>
-        <button className={styles.primary} type="submit" aria-label={ja.search}>
+        <button
+          className={styles.primary}
+          type="submit"
+          aria-label={text.search}
+        >
           <svg
             width="20"
             height="20"
@@ -139,15 +144,16 @@ export function KeywordSearch({
             <circle cx="10" cy="10" r="7" />
             <path d="M15 15L22 22" />
           </svg>
-          <span>{ja.search}</span>
+          <span>{text.search}</span>
         </button>
       </div>
-      <div className={styles.chips} role="group" aria-label={ja.selected}>
+      <div className={styles.chips} role="group" aria-label={text.selected}>
         {filters.tags.map((tag) => (
           <button
             key={tag}
             type="button"
-            aria-label={ja.removeTag({ name: tag })}
+            className={chipStyles.chip}
+            aria-label={text.removeTag({ name: tag })}
             onClick={() =>
               setFilters({
                 ...filters,
@@ -155,18 +161,19 @@ export function KeywordSearch({
               })
             }
           >
-            {ja.tagChip({ tag })}
+            {text.tagChip({ tag })}
           </button>
         ))}
         {filters.organization && (
           <button
             type="button"
-            aria-label={ja.removeOrganization({
+            className={chipStyles.chip}
+            aria-label={text.removeOrganization({
               name: filters.organization.name,
             })}
             onClick={() => setFilters({ ...filters, organization: undefined })}
           >
-            {ja.organizationChip({ name: filters.organization.name })}
+            {text.organizationChip({ name: filters.organization.name })}
           </button>
         )}
       </div>

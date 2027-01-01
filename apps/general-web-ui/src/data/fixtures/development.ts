@@ -1,6 +1,7 @@
-import { fictionalEvents } from "./fictionalEvents.sample";
-import { fictionalOrganizations } from "./fictionalOrganizations.sample";
-import type { Listings } from "./listings";
+import { loadFixtureListings as fictionalListings } from "./preview";
+import { sampleOrganizationImage } from "./organizationImage";
+import type { Listings } from "../listings";
+import type { Organization } from "../../search";
 type Snapshot = {
   organizations: {
     id: string;
@@ -8,8 +9,14 @@ type Snapshot = {
     desc: string;
     tags: string[];
     cat: string;
+    affiliation?: Organization["affiliation"];
     freq: string | null;
     fee: number | null;
+    time: string;
+    place: string;
+    website: string | null;
+    instagram: string | null;
+    x: string | null;
   }[];
   events: {
     organizationId: string;
@@ -24,23 +31,44 @@ type Snapshot = {
 };
 
 // Only this adapter depends on the development fixture format.
-export async function previousSiteSample(): Promise<Listings | null> {
+export async function loadFixtureListings(): Promise<Listings> {
   // Keep the development fixture optional so the app can run without it.
   const files = import.meta.glob<Snapshot>("./previous-site.sample.json", {
     import: "default",
   });
   const load = files["./previous-site.sample.json"];
-  if (!load) return null;
+  if (!load) return fictionalListings();
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
-    ({ id, name, desc, tags, cat, freq, fee }) => ({
+    ({
+      id,
+      name,
+      desc,
+      tags,
+      cat,
+      affiliation,
+      freq,
+      fee,
+      time,
+      place,
+      website,
+      instagram,
+      x,
+    }) => ({
       id,
       name,
       description: desc,
       tags,
       category: cat,
+      affiliation,
       frequency: freq,
       annualCost: fee,
+      headerImageUrl: sampleOrganizationImage(id),
+      activityTime: time,
+      activityPlace: place,
+      website,
+      instagram,
+      x,
     }),
   );
   const organizationsById = new Map(
@@ -65,8 +93,9 @@ export async function previousSiteSample(): Promise<Listings | null> {
       };
     },
   );
+  const fictional = fictionalListings();
   return {
-    organizations: [...organizations, ...fictionalOrganizations],
-    events: [...events, ...fictionalEvents()],
+    organizations: [...organizations, ...fictional.organizations],
+    events: [...events, ...fictional.events],
   };
 }

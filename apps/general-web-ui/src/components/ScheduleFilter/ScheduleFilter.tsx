@@ -1,14 +1,17 @@
-import { ja } from "@/ja";
-import { useId, useRef, useState } from "react";
+import { text } from "@/text";
+import { useRef, useState } from "react";
 import {
+  projectTimetable,
   resolveTimeRange,
   timetable,
   type Schedule,
   type TimeRange,
 } from "@/schedule";
+import { TimeField } from "./TimeField";
 import styles from "./ScheduleFilter.module.css";
+import chipStyles from "../SearchPanel/SearchChip.module.css";
 
-const labels = ja.schedule;
+const labels = text.schedule;
 const periods = Object.keys(timetable) as (keyof typeof timetable)[];
 
 function toggle<T>(selected: T[], value: T) {
@@ -34,21 +37,37 @@ export function ScheduleFilter({
   onChange: (schedule: Schedule) => void;
 }) {
   const [custom, setCustom] = useState(false);
-  const [selectedPeriods, setSelectedPeriods] = useState(schedule.ranges);
-  const [rows, setRows] = useState<RangeRow[]>([{ id: 0, start: "", end: "" }]);
-  const nextId = useRef(1);
+  const [rows, setRows] = useState(() => timeRows(schedule.ranges));
+  const nextId = useRef(rows.length);
+  // Keep imported ranges separate from added slots, including when they overlap.
+  const [projected, setProjected] = useState(() =>
+    projectTimetable(schedule.ranges),
+  );
 
   function updateRows(next: RangeRow[]) {
+    const ranges = customRanges(next);
     setRows(next);
-    onChange({ ...schedule, ranges: customRanges(next) });
+    setProjected(projectTimetable(ranges));
+    onChange({ ...schedule, ranges });
   }
 
-  function switchMode() {
-    setCustom(!custom);
-    onChange({
-      ...schedule,
-      ranges: custom ? selectedPeriods : customRanges(rows),
-    });
+  function removeRow(id: number) {
+    const remaining = rows.filter((row) => row.id !== id);
+    updateRows(
+      remaining.length
+        ? remaining
+        : [{ id: nextId.current++, start: "", end: "" }],
+    );
+  }
+
+  function selectPeriod(period: TimeRange) {
+    const periods = toggle(projected.periods, period);
+    const ranges = [...periods, ...projected.custom];
+    const nextRows = timeRows(ranges);
+    setProjected({ ...projected, periods });
+    setRows(nextRows);
+    nextId.current = nextRows.length;
+    onChange({ ...schedule, ranges });
   }
 
   return (
@@ -83,7 +102,7 @@ export function ScheduleFilter({
           role="switch"
           aria-checked={custom}
           aria-label={labels.custom}
-          onClick={switchMode}
+          onClick={() => setCustom(!custom)}
         />
         <span className={custom ? styles.active : undefined}>
           {labels.custom}
@@ -100,15 +119,12 @@ export function ScheduleFilter({
                   rows.map((item) => (item.id === row.id ? updated : item)),
                 )
               }
-              onRemove={
-                rows.length > 1
-                  ? () => updateRows(rows.filter((item) => item.id !== row.id))
-                  : undefined
-              }
+              onRemove={() => removeRow(row.id)}
             />
           ))}
           <button
             type="button"
+            className={styles.add}
             aria-label={labels.addRange}
             onClick={() =>
               setRows([...rows, { id: nextId.current++, start: "", end: "" }])
@@ -118,33 +134,57 @@ export function ScheduleFilter({
           </button>
         </div>
       ) : (
-        <div
-          className={styles.periods}
-          role="group"
-          aria-label={labels.timetable}
-        >
-          {periods.map((key) => (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={schedule.ranges.includes(timetable[key])}
-              onClick={() => {
-                const ranges = toggle(selectedPeriods, timetable[key]);
-                setSelectedPeriods(ranges);
-                onChange({ ...schedule, ranges });
-              }}
-            >
-              {labels.periods[key]}
-            </button>
-          ))}
-        </div>
+        <>
+          <div
+            className={styles.periods}
+            role="group"
+            aria-label={labels.timetable}
+          >
+            {periods.map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={projected.periods.includes(timetable[key])}
+                onClick={() => selectPeriod(timetable[key])}
+              >
+                {labels.periods[key]}
+              </button>
+            ))}
+          </div>
+          {projected.custom.length > 0 && (
+            <div className={styles.retained}>
+              <ul aria-label={labels.retainedRanges}>
+                {projected.custom.map((range) => (
+                  <li className={chipStyles.chip} key={range.start}>
+                    {text.eventTime(range)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
       )}
       <div className={styles.guidance}>
-        {custom && <p>{labels.rangeGuidance}</p>}
+        {custom && (
+          <>
+            <p>{labels.rangeGuidance}</p>
+            <p>{labels.timeOrderGuidance}</p>
+          </>
+        )}
         <p>{labels.guidance}</p>
       </div>
     </>
   );
+}
+
+function timeRows(ranges: readonly TimeRange[]): RangeRow[] {
+  if (!ranges.length) return [{ id: 0, start: "", end: "" }];
+  // A blank end represents midnight; native time inputs cannot display 24:00.
+  return ranges.map(({ start, end }, id) => ({
+    id,
+    start,
+    end: end === "24:00" ? "" : end,
+  }));
 }
 
 function TimeRangeInput({
@@ -154,43 +194,34 @@ function TimeRangeInput({
 }: {
   row: RangeRow;
   onChange: (updated: RangeRow) => void;
-  onRemove?: () => void;
+  onRemove: () => void;
 }) {
-  const errorId = useId();
-  const invalid = resolveTimeRange(row).status === "invalid";
+  function isAllowed(name: "start" | "end", value: string) {
+    return resolveTimeRange({ ...row, [name]: value }).status !== "invalid";
+  }
 
-  function field(name: "start" | "end") {
-    return (
-      <input
-        type="time"
-        aria-label={labels[name]}
-        value={row[name]}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? errorId : undefined}
-        onChange={(e) => onChange({ ...row, [name]: e.target.value })}
-      />
-    );
+  function changeTime(name: "start" | "end", value: string) {
+    onChange({ ...row, [name]: isAllowed(name, value) ? value : "" });
   }
 
   return (
     <div className={styles.range}>
-      {field("start")}
+      <TimeField
+        name="start"
+        value={row.start}
+        isAllowed={(value) => isAllowed("start", value)}
+        onChange={(value) => changeTime("start", value)}
+      />
       <span aria-hidden="true">{labels.separator}</span>
-      {field("end")}
-      {onRemove && (
-        <button
-          type="button"
-          aria-label={labels.removeRange}
-          onClick={onRemove}
-        >
-          {labels.remove}
-        </button>
-      )}
-      {invalid && (
-        <p id={errorId} className={styles.error} role="alert">
-          {labels.invalidRange}
-        </p>
-      )}
+      <TimeField
+        name="end"
+        value={row.end}
+        isAllowed={(value) => isAllowed("end", value)}
+        onChange={(value) => changeTime("end", value)}
+      />
+      <button type="button" aria-label={labels.removeRange} onClick={onRemove}>
+        {labels.remove}
+      </button>
     </div>
   );
 }
