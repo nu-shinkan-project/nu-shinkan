@@ -4,7 +4,7 @@
   background: var(--nu-semantic-color-surface);
   border-radius: var(--nu-component-card-radius);
   border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
-  margin-bottom: var(--nu-semantic-space-gutter);
+  margin-bottom: var(--nu-semantic-space-stack);
 }
 
 .layout,
@@ -14,8 +14,9 @@
 }
 
 .content {
-  padding: var(--nu-component-card-padding);
-  gap: var(--nu-semantic-space-inline);
+  padding: calc(var(--nu-component-card-padding) - var(--nu-primitive-space-4))
+    var(--nu-component-card-padding);
+  gap: var(--nu-primitive-space-4);
 }
 
 .image {
@@ -158,6 +159,6 @@
 
 @media (max-width: 680px) {
   .content {
-    padding: var(--nu-semantic-space-gutter);
+    padding: var(--nu-semantic-space-stack) var(--nu-semantic-space-gutter);
   }
 }
