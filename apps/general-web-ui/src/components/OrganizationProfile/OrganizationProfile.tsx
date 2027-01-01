@@ -57,7 +57,12 @@ export function OrganizationProfile({
         {(website || instagram || x) && (
           <nav className={styles.links} aria-label={labels.links}>
             {website && (
-              <a className={styles.website} href={website}>
+              <a
+                className={styles.website}
+                href={website}
+                target="_blank"
+                rel="noopener"
+              >
                 {labels.website}
               </a>
             )}
@@ -65,6 +70,8 @@ export function OrganizationProfile({
               <a
                 className={`${styles.social} ${styles.instagram}`}
                 href={instagram}
+                target="_blank"
+                rel="noopener"
                 aria-label={labels.instagram}
                 title={labels.instagram}
               >
@@ -91,6 +98,8 @@ export function OrganizationProfile({
               <a
                 className={`${styles.social} ${styles.x}`}
                 href={x}
+                target="_blank"
+                rel="noopener"
                 aria-label={labels.x}
                 title={labels.x}
               >
