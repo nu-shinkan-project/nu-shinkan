@@ -53,10 +53,6 @@
   pointer-events: none;
 }
 
-.classification .control svg {
-  inset-inline-end: 4px;
-}
-
 @media (max-width: 480px) {
   .classification select {
     font-size: var(--nu-semantic-type-support-font-size);
