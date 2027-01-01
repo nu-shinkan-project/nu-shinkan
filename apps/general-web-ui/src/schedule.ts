@@ -21,6 +21,37 @@ export const timetable = {
   night: { start: "19:45", end: "24:00" },
 } as const;
 
+export function projectTimetable(ranges: readonly TimeRange[]) {
+  const merged: TimeRange[] = [];
+  for (const range of [...ranges].sort((a, b) =>
+    a.start.localeCompare(b.start),
+  )) {
+    const previous = merged.at(-1);
+    if (previous && range.start <= previous.end) {
+      if (range.end > previous.end) previous.end = range.end;
+    } else {
+      merged.push({ ...range });
+    }
+  }
+
+  const periods: TimeRange[] = [];
+  const custom: TimeRange[] = [];
+  for (const range of merged) {
+    const wholePeriods = Object.values(timetable).filter(
+      (period) => period.start >= range.start && period.end <= range.end,
+    );
+    if (
+      wholePeriods[0]?.start === range.start &&
+      wholePeriods.at(-1)?.end === range.end
+    ) {
+      periods.push(...wholePeriods);
+    } else {
+      custom.push(range);
+    }
+  }
+  return { periods, custom };
+}
+
 export type Schedule = {
   weekdays: number[]; // Sunday = 0
   ranges: TimeRange[]; // Only the active mode's ranges

@@ -51,6 +51,7 @@ export const ja = {
   schedule: {
     weekdaySummary: "曜日",
     timeSummary: "時間帯",
+    retainedRanges: "時間割に当てはまらない適用中の時間帯",
     expand: "日程を指定する",
     weekdaysLabel: "曜日を選択",
     weekdays: ["日", "月", "火", "水", "木", "金", "土"],
@@ -58,14 +59,17 @@ export const ja = {
     custom: "時刻で指定",
     start: "開始時間",
     end: "終了時間",
-    separator: "–",
+    separator: "〜",
     add: "＋",
     remove: "×",
     addRange: "時間帯を追加",
     removeRange: "時間帯を削除",
     rangeGuidance: "※開始が空欄なら0時から、終了が空欄なら24時まで検索します。",
-    invalidRange:
-      "終了時間は開始時間より後にしてください。この時間帯は検索に含めていません。",
+    timeOrderGuidance: "※終了は開始より後にしてください。",
+    unavailableTime: "指定できない時刻",
+    pickTime: ({ label }: { label: string }) => `${label}を選ぶ`,
+    hour: "時",
+    minute: "分",
     periods: {
       earlyMorning: "早朝",
       period1: "1限",
@@ -77,8 +81,7 @@ export const ja = {
       period6: "6限",
       night: "夜",
     },
-    guidance:
-      "※終了時刻が未掲載のイベントは、開始時刻が指定範囲内の場合に表示します。",
+    guidance: "※終了が未掲載のイベントは、開始が指定範囲内の場合に表示します。",
   },
   organizationFilter: {
     expand: "条件から検索する",
