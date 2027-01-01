@@ -1,6 +1,7 @@
-import { fictionalListings } from "./fictionalListings.sample";
-import type { Listings } from "./listings";
-import type { Organization } from "../search";
+import { loadFixtureListings as fictionalListings } from "./preview";
+import { sampleOrganizationImage } from "./organizationImage";
+import type { Listings } from "../listings";
+import type { Organization } from "../../search";
 type Snapshot = {
   organizations: {
     id: string;
@@ -30,13 +31,13 @@ type Snapshot = {
 };
 
 // Only this adapter depends on the development fixture format.
-export async function previousSiteSample(): Promise<Listings | null> {
+export async function loadFixtureListings(): Promise<Listings> {
   // Keep the development fixture optional so the app can run without it.
   const files = import.meta.glob<Snapshot>("./previous-site.sample.json", {
     import: "default",
   });
   const load = files["./previous-site.sample.json"];
-  if (!load) return null;
+  if (!load) return fictionalListings();
   const snapshot = await load();
   const organizations = snapshot.organizations.map(
     ({
@@ -62,6 +63,7 @@ export async function previousSiteSample(): Promise<Listings | null> {
       affiliation,
       frequency: freq,
       annualCost: fee,
+      headerImageUrl: sampleOrganizationImage(id),
       activityTime: time,
       activityPlace: place,
       website,

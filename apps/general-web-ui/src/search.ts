@@ -11,6 +11,7 @@ export type Organization = {
   annualCost: number | null;
   activityTime?: string;
   activityPlace?: string;
+  headerImageUrl?: string | null;
   website?: string | null;
   instagram?: string | null;
   x?: string | null;

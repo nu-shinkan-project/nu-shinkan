@@ -1,10 +1,7 @@
+import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
 import { text } from "@/text";
 import type { Organization } from "@/search";
 import styles from "./OrganizationProfile.module.css";
-
-const placeholder = import.meta.env.DEV
-  ? "/components/OrganizationProfile/sakura-placeholder.webp"
-  : undefined;
 
 function officialUrl(value?: string | null) {
   const url = value ? URL.parse(value) : null;
@@ -36,15 +33,10 @@ export function OrganizationProfile({
 
   return (
     <article className={styles.profile}>
-      {placeholder && (
-        <img
-          className={styles.image}
-          src={placeholder}
-          alt=""
-          width="1024"
-          height="768"
-        />
-      )}
+      <OrganizationHeaderImage
+        organization={organization}
+        className={styles.image}
+      />
       <div className={styles.content}>
         <div className={styles.title}>
           <span className={styles.initial} aria-hidden="true">

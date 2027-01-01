@@ -1,12 +1,9 @@
+import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
 import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { text } from "@/text";
 import type { Organization } from "@/search";
 import styles from "./OrganizationCard.module.css";
-
-const placeholder = import.meta.env.DEV
-  ? "/components/OrganizationCard/station-placeholder.webp"
-  : undefined;
 
 export function OrganizationCard({
   organization,
@@ -33,11 +30,12 @@ export function OrganizationCard({
       width + (/^[\x20-\x7E]$/.test(character) ? 0.65 : 1.05),
     0,
   );
+  const hasImage = Boolean(organization.headerImageUrl);
   const badges = [category, affiliation].filter(
     (value) => value && value !== text.unpublished,
   );
   const activity = [
-    ...(placeholder ? [] : badges),
+    ...(hasImage ? [] : badges),
     frequency,
     annualCost === null ? null : text.annualActivityCost({ cost: annualCost }),
   ]
@@ -46,17 +44,11 @@ export function OrganizationCard({
 
   return (
     <article className={styles.card}>
-      <div
-        className={styles.layout}
-        data-has-image={placeholder ? true : undefined}
-      >
-        {placeholder && (
+      <div className={styles.layout} data-has-image={hasImage || undefined}>
+        {hasImage && (
           <div className={styles.image}>
-            <img
-              src={placeholder}
-              alt=""
-              width="1024"
-              height="768"
+            <OrganizationHeaderImage
+              organization={organization}
               loading="lazy"
             />
             {badges.length > 0 && (

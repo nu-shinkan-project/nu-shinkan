@@ -244,13 +244,7 @@ URLが掲載されている場合は、指定されたリンク名で表示す�
 
 メインページとお気に入りページの縦リストで、組織の概要を表示する。
 
-**表示内容（上から順）**
-
-1. C17 OrganizationHeaderImage
-2. C16 OrganizationIcon、組織名
-3. 紹介文
-4. 掲載されている活動頻度、年間活動費（1行）
-5. 掲載イベントの日付リンク
+C17 OrganizationHeaderImageは幅に余裕があれば左、狭い場合は上に置く。組織名にC16 OrganizationIconを添え、紹介文、掲載されている活動頻度と年間活動費（1行）、タグ、掲載イベントの日付リンクを並べる。
 
 カードにはC19 FavoriteButtonを付ける。紹介文は、メインページでは横並びのカードで最大1行、画像を上に置く縦並びのカードで最大2行まで表示する。お気に入りページでは全文を表示する。
 
@@ -270,7 +264,7 @@ URLが掲載されている場合は、指定されたリンク名で表示す�
 
 ### C17 OrganizationHeaderImage：組織のヘッダー画像
 
-組織の活動写真として、最大1枚のヘッダー画像（WebP）を表示する。OrganizationCardとOrganizationProfileで同じ画像を使用する。
+組織の活動写真が掲載されていれば、ヘッダー画像（WebP）を1枚表示する。OrganizationCardとOrganizationProfileで同じ画像を使用する。
 
 ### C18 OrganizationProfile：組織の詳細情報
 
