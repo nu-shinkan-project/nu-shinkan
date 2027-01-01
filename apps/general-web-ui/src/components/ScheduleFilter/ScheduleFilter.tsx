@@ -218,7 +218,7 @@ export function ScheduleFilter({
           )}
         </>
       )}
-      <div className={styles.guidance}>
+      <div className={styles.guidance} data-schedule-guidance="">
         {custom && (
           <>
             <p>{labels.rangeGuidance}</p>

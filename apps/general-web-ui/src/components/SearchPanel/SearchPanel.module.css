@@ -11,6 +11,10 @@
     padding: var(--nu-semantic-space-gutter);
   }
 }
+.panel:has([data-schedule-guidance]:not([hidden] *)) {
+  padding-block-end: var(--nu-semantic-space-stack);
+}
+
 .panel :focus-visible {
   outline-color: var(--nu-component-search-foreground);
   outline-offset: var(--nu-semantic-stroke-strong);
