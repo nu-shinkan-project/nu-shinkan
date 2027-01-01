@@ -19,15 +19,7 @@ export function SearchPanel({
   filters: Filters;
   setFilters: (filters: Filters) => void;
 }) {
-  const [resetKey, setResetKey] = useState(0);
   const [customCost, setCustomCost] = useState(false);
-  function clearPanel() {
-    setResetKey((key) => key + 1);
-    setCustomCost(false);
-    const { keyword, tags, organization } = filters;
-    setFilters({ keyword, tags, organization });
-  }
-
   return (
     <div className={styles.panel} role="search" aria-label={text.search}>
       <KeywordSearch
@@ -38,13 +30,11 @@ export function SearchPanel({
       />
       {mode === 0 ? (
         <ScheduleFilter
-          onClear={clearPanel}
           schedule={filters.schedule}
           onChange={(schedule) => setFilters({ ...filters, schedule })}
         />
       ) : (
         <FilterPanel
-          onClear={clearPanel}
           label={text.organizationFilter.expand}
           summary={
             <FilterChips
@@ -55,7 +45,6 @@ export function SearchPanel({
           }
         >
           <OrganizationFilter
-            key={resetKey}
             filters={filters}
             custom={customCost}
             setCustom={setCustomCost}

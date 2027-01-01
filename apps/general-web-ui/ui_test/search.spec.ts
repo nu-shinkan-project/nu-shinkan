@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("keyboard suggestions and keyword survive clearing a closed panel", async ({
+test("keyboard suggestions and keyword survive removing a filter chip", async ({
   page,
 }) => {
   await button(page, "部活・サークルから探す").click();
@@ -35,7 +35,7 @@ test("keyboard suggestions and keyword survive clearing a closed panel", async (
     page.getByText("条件に一致する検索結果がありません。"),
   ).toBeVisible();
   await panel.click();
-  await button(page, "条件をクリア").click();
+  await button(page, "活動頻度 任意参加を解除").click();
   await expect(panel).toHaveAttribute("aria-expanded", "false");
   await expect(input).toHaveValue("工房");
   await expect(tag).toBeVisible();
@@ -123,8 +123,7 @@ test("switching time methods keeps exact and custom search ranges active", async
   await remove.click();
   await expect(start).toHaveValue("");
   await expect(end).toHaveValue("");
-  await button(page, "条件をクリア").click();
-  await expect(mode).toHaveAttribute("aria-checked", "false");
+  await mode.click();
   await expect(morning).toHaveAttribute("aria-pressed", "false");
   await mode.click();
   await expect(start).toHaveValue("");

@@ -147,7 +147,6 @@ export const ja = {
     annual: "年間",
     yenLimit: "円以下",
   },
-  clear: "条件をクリア",
   keyword: "キーワード検索",
   placeholder: [
     "イベント名・部活・サークル名・タグ",

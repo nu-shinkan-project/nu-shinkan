@@ -32,11 +32,9 @@ function customRanges(rows: RangeRow[]) {
 }
 
 export function ScheduleFilter({
-  onClear,
   schedule = { weekdays: [], ranges: [] },
   onChange,
 }: {
-  onClear: () => void;
   schedule?: Schedule;
   onChange: (schedule: Schedule) => void;
 }) {
@@ -102,17 +100,7 @@ export function ScheduleFilter({
   };
 
   return (
-    <FilterPanel
-      label={labels.expand}
-      onClear={() => {
-        setCustom(false);
-        setRows(timeRows([]));
-        setProjected(projectTimetable([]));
-        nextId.current = 1;
-        onClear();
-      }}
-      summary={<FilterChips rows={chips} />}
-    >
+    <FilterPanel label={labels.expand} summary={<FilterChips rows={chips} />}>
       <div
         className={styles.weekdays}
         role="group"
