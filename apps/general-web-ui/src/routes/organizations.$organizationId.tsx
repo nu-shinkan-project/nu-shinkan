@@ -5,12 +5,16 @@ import { OrganizationProfile } from "@/components/OrganizationProfile/Organizati
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/organizations/$organizationId")({
+  validateSearch: (search: Record<string, unknown>): { event?: string } =>
+    typeof search.event === "string" ? { event: search.event } : {},
   component: OrganizationPage,
 });
 
 function OrganizationPage() {
   const listings = RootRoute.useLoaderData();
   const { organizationId } = Route.useParams();
+  const { event: requestedEventId } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const organization = listings?.organizations.find(
     ({ id }) => id === organizationId,
   );
@@ -29,7 +33,21 @@ function OrganizationPage() {
       {organization ? (
         <>
           <OrganizationProfile organization={organization} />
-          <OrganizationEvents name={organization.name} events={events} />
+          <OrganizationEvents
+            key={organizationId}
+            name={organization.name}
+            events={events}
+            requestedEventId={requestedEventId}
+            onDismissRequestedEvent={() => {
+              void navigate({
+                to: "/organizations/$organizationId",
+                params: { organizationId },
+                search: {},
+                replace: true,
+                resetScroll: false,
+              });
+            }}
+          />
         </>
       ) : (
         <>

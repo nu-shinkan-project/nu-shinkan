@@ -22,6 +22,7 @@
 }
 
 .event {
+  position: relative;
   display: grid;
   grid-template-columns: 4em minmax(0, 1fr);
   gap: var(--nu-semantic-space-gutter);
@@ -54,4 +55,23 @@
     column-gap: var(--nu-semantic-space-inline);
     padding-inline: var(--nu-semantic-space-inline);
   }
+}
+
+.instructions {
+  margin-block-end: var(--nu-semantic-space-inline);
+  color: var(--nu-semantic-color-muted);
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  scroll-margin-block-start: calc(
+    var(--nu-component-compact-header-height) + var(--nu-semantic-space-inline)
+  );
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }

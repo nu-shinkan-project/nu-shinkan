@@ -6,6 +6,14 @@ const weekday = new Intl.DateTimeFormat("ja-JP", {
 const approximateYen = ({ cost }: { cost: number }) =>
   `約${new Intl.NumberFormat("ja-JP").format(cost)}円`;
 
+const dayHeading = (date: string) => {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
+};
+
+const eventTime = ({ start, end }: { start: string; end: string | null }) =>
+  `${start}〜${end ?? ""}`;
+
 export const ja = {
   organizationProfile: {
     about: "私たちについて",
@@ -22,6 +30,32 @@ export const ja = {
     heading: "掲載イベント",
     count: ({ count }: { count: number }) => `${count}件`,
     empty: "掲載イベントはありません。",
+    instructions: "イベントを選ぶと、詳細が開きます。",
+    open: ({
+      date,
+      start,
+      end,
+      name,
+    }: {
+      date: string;
+      start: string;
+      end: string | null;
+      name: string;
+    }) =>
+      `${dayHeading(date)} ${eventTime({ start, end })} ${name}の詳細を開く`,
+  },
+  eventDetails: {
+    heading: ({ organizationName }: { organizationName: string }) =>
+      `${organizationName} / イベント詳細`,
+    date: "開催日",
+    time: "開催時間",
+    place: "開催場所",
+    participation: "参加方法・ご案内",
+    registration: ({ requirement }: { requirement: string }) =>
+      `事前申込：${requirement}`,
+    noDescription: "説明は未掲載です。",
+    close: "×",
+    closeLabel: "イベント詳細を閉じる",
   },
   annualActivityCost: ({ cost }: { cost: number }) =>
     `年間活動費 ${approximateYen({ cost })}`,
@@ -165,11 +199,9 @@ export const ja = {
     return `${month}/${day}`;
   },
   weekday: (date: string) => weekday.format(new Date(date)),
-  dayHeading: (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return `${year}年${month}月${day}日（${weekday.format(new Date(date))}）`;
-  },
-  eventTime: ({ start, end }: { start: string; end: string | null }) =>
-    `${start}〜${end ?? ""}`,
+  dayHeading,
+  eventTime,
+  eventDates: ({ date, endDate }: { date: string; endDate: string }) =>
+    `${dayHeading(date)}〜${dayHeading(endDate)}`,
   unavailable: "現在、掲載情報を取得できません。",
 };
