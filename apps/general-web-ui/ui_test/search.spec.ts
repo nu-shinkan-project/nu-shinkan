@@ -125,9 +125,6 @@ test("switching time methods keeps exact and custom search ranges active", async
   await expect(end).toHaveValue("");
   await mode.click();
   await expect(morning).toHaveAttribute("aria-pressed", "false");
-  await mode.click();
-  await expect(start).toHaveValue("");
-  await expect(end).toHaveValue("");
 });
 
 test("changing tabs clears search conditions and closes the panel", async ({

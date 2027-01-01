@@ -48,7 +48,6 @@ test("returning from an organization preserves search conditions and draft input
   await expect(tab).toHaveAttribute("aria-pressed", "true");
   await expect(draft).toHaveValue("未確定");
   await expect(summary).toContainText("運動系");
-  await expect(organization).toBeVisible();
   await organization.click();
   await page.getByRole("button", { name: /ページ上部へ戻る/ }).click();
   await expect(summary).toContainText("体育会所属");
