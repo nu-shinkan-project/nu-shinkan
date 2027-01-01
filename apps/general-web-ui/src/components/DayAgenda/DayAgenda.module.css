@@ -18,7 +18,7 @@
   overflow-x: auto;
   scrollbar-width: none;
   padding: calc(var(--year-height) + var(--nu-primitive-space-4)) 0
-    var(--nu-semantic-space-inline);
+    var(--nu-primitive-space-4);
   padding-inline-end: var(--trailing-space);
 }
 .strip:has(.end) {
@@ -56,7 +56,6 @@
   min-width: 0;
   border: var(--nu-semantic-stroke-thin) solid var(--nu-semantic-color-divider);
   flex: 0 0 var(--date-width);
-  padding-block: var(--nu-primitive-space-8);
   font-size: var(--nu-semantic-type-label-font-size);
   line-height: 1.25;
 }
@@ -144,10 +143,7 @@
 .selectedDateRow {
   display: flex;
   align-items: center;
-  min-block-size: calc(
-    var(--nu-primitive-space-32) + var(--nu-primitive-space-4)
-  );
-  padding-block-end: var(--nu-primitive-space-4);
+  min-block-size: var(--shortcut-height);
 }
 
 .row .selectedDateBadge {
