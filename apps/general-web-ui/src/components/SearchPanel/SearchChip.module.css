@@ -8,3 +8,14 @@
   font-weight: var(--nu-semantic-type-support-font-weight);
   line-height: var(--nu-semantic-type-body-line-height);
 }
+
+.removable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nu-primitive-space-8);
+}
+
+.removeMark {
+  flex: none;
+  opacity: 0.58;
+}

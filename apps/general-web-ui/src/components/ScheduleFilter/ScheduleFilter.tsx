@@ -1,3 +1,5 @@
+import { FilterPanel } from "@/components/FilterPanel/FilterPanel";
+import { FilterChips } from "@/components/SearchPanel/FilterChips";
 import { text } from "@/text";
 import { useRef, useState } from "react";
 import {
@@ -30,9 +32,11 @@ function customRanges(rows: RangeRow[]) {
 }
 
 export function ScheduleFilter({
+  onClear,
   schedule = { weekdays: [], ranges: [] },
   onChange,
 }: {
+  onClear: () => void;
   schedule?: Schedule;
   onChange: (schedule: Schedule) => void;
 }) {
@@ -70,8 +74,45 @@ export function ScheduleFilter({
     onChange({ ...schedule, ranges });
   }
 
+  const chips = {
+    weekdays: schedule.weekdays.map((day) => ({
+      label: labels.weekdaySummary,
+      value: labels.weekdays[day],
+      remove: () =>
+        onChange({ ...schedule, weekdays: toggle(schedule.weekdays, day) }),
+    })),
+    times: rows.flatMap((row) => {
+      const result = resolveTimeRange(row);
+      if (result.status !== "valid") return [];
+      const { range } = result;
+      const slot = periods.find(
+        (key) =>
+          timetable[key].start === range.start &&
+          timetable[key].end === range.end,
+      );
+      return [
+        {
+          key: row.id,
+          label: labels.timeSummary,
+          value: slot ? labels.periods[slot] : text.eventTime(range),
+          remove: () => removeRow(row.id),
+        },
+      ];
+    }),
+  };
+
   return (
-    <>
+    <FilterPanel
+      label={labels.expand}
+      onClear={() => {
+        setCustom(false);
+        setRows(timeRows([]));
+        setProjected(projectTimetable([]));
+        nextId.current = 1;
+        onClear();
+      }}
+      summary={<FilterChips rows={chips} />}
+    >
       <div
         className={styles.weekdays}
         role="group"
@@ -173,7 +214,7 @@ export function ScheduleFilter({
         )}
         <p>{labels.guidance}</p>
       </div>
-    </>
+    </FilterPanel>
   );
 }
 

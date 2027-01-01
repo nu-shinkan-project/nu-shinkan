@@ -172,3 +172,33 @@ test("Enter in the cost field leaves a draft keyword unsubmitted", async ({
   await expect(results).not.toHaveText(before);
   await expect(page.getByRole("article")).toContainText("工房");
 });
+
+test("applied schedule chips remove only the selected value", async ({
+  page,
+}) => {
+  const panel = button(page, "日程を指定する");
+  const summary = page.getByRole("list", { name: "適用中の絞り込み条件" });
+  await panel.click();
+  await button(page, "月").click();
+  await button(page, "火").click();
+  await button(page, "1限").click();
+  await button(page, "2限").click();
+  await panel.click();
+
+  const groups = summary.getByRole("listitem");
+  await expect(groups).toHaveCount(2);
+  await expect(
+    groups.first().getByRole("button", { name: /^曜日/ }),
+  ).toHaveCount(2);
+  await expect(
+    groups.last().getByRole("button", { name: /^時間帯/ }),
+  ).toHaveCount(2);
+  await button(page, "曜日 月を解除").press("Enter");
+  await expect(button(page, "曜日 火を解除")).toBeFocused();
+  await button(page, "時間帯 1限を解除").click();
+  await panel.click();
+  await expect(button(page, "月")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "火")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "1限")).toHaveAttribute("aria-pressed", "false");
+  await expect(button(page, "2限")).toHaveAttribute("aria-pressed", "true");
+});

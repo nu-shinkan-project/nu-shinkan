@@ -152,7 +152,7 @@ export function KeywordSearch({
           <button
             key={tag}
             type="button"
-            className={chipStyles.chip}
+            className={`${chipStyles.chip} ${chipStyles.removable}`}
             aria-label={text.removeTag({ name: tag })}
             onClick={() =>
               setFilters({
@@ -161,19 +161,25 @@ export function KeywordSearch({
               })
             }
           >
-            {text.tagChip({ tag })}
+            <span>{text.tagLabel({ tag })}</span>
+            <span className={chipStyles.removeMark} aria-hidden="true">
+              ×
+            </span>
           </button>
         ))}
         {filters.organization && (
           <button
             type="button"
-            className={chipStyles.chip}
+            className={`${chipStyles.chip} ${chipStyles.removable}`}
             aria-label={text.removeOrganization({
               name: filters.organization.name,
             })}
             onClick={() => setFilters({ ...filters, organization: undefined })}
           >
-            {text.organizationChip({ name: filters.organization.name })}
+            <span>{filters.organization.name}</span>
+            <span className={chipStyles.removeMark} aria-hidden="true">
+              ×
+            </span>
           </button>
         )}
       </div>

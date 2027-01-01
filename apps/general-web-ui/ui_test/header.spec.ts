@@ -32,7 +32,7 @@ test("returning from an organization preserves search conditions and draft input
   await affiliation.selectOption("体育会所属");
   await panel.click();
   const summary = page.getByRole("list", { name: "適用中の絞り込み条件" });
-  await expect(summary).toContainText("所属：体育会所属");
+  await expect(summary).toContainText("体育会所属");
   const draft = page.getByRole("combobox", { name: "キーワード検索" });
   await draft.fill("未確定");
   await draft.press("Escape");
@@ -47,11 +47,11 @@ test("returning from an organization preserves search conditions and draft input
   await page.goBack();
   await expect(tab).toHaveAttribute("aria-pressed", "true");
   await expect(draft).toHaveValue("未確定");
-  await expect(summary).toContainText("カテゴリ：運動系");
+  await expect(summary).toContainText("運動系");
   await expect(organization).toBeVisible();
   await organization.click();
   await page.getByRole("button", { name: /ページ上部へ戻る/ }).click();
-  await expect(summary).toContainText("所属：体育会所属");
+  await expect(summary).toContainText("体育会所属");
   await panel.click();
   await expect(affiliation).toHaveValue("体育会所属");
 });

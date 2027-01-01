@@ -17,10 +17,22 @@
 }
 
 .summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--nu-semantic-space-inline);
+  display: grid;
+  gap: var(--nu-primitive-space-4);
   margin: var(--nu-semantic-space-inline) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nu-primitive-space-4);
+}
+
+.chipRow .removable {
+  min-height: var(--nu-primitive-space-24);
+  padding: var(--nu-primitive-space-4) var(--nu-primitive-space-8);
+  background: var(--nu-component-search-selected);
+  font-size: var(--nu-semantic-type-label-font-size);
 }

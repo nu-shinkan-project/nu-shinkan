@@ -79,8 +79,8 @@ export const ja = {
   search: "検索",
   filterSummary: {
     activeConditions: "適用中の絞り込み条件",
-    condition: ({ label, value }: { label: string; value: string }) =>
-      `${label}：${value}`,
+    remove: ({ label, value }: { label: string; value: string }) =>
+      `${label} ${value}を解除`,
   },
   schedule: {
     weekdaySummary: "曜日",
@@ -155,8 +155,6 @@ export const ja = {
   organization: "部活・サークル",
   tagLabel: ({ tag }: { tag: string }) => `# ${tag}`,
   tagCount: ({ count }: { count: number }) => `${count}件`,
-  tagChip: ({ tag }: { tag: string }) => `# ${tag} ×`,
-  organizationChip: ({ name }: { name: string }) => `${name} ×`,
   filterOrganization: "部活・サークルで絞る",
   includeFinished: "終了済みのイベントも含む",
   finished: "終了済み",
