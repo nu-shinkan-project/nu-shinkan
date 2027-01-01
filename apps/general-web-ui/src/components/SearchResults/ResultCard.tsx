@@ -17,8 +17,16 @@ export function ResultCard({
       <EventDate date={event.date} className={styles.date} />
       <div className={styles.eventContent}>
         <h4>
-          <ListingName name={event.name} />
-          {finished && <span className="sr">{text.finished}</span>}
+          <Link
+            className={styles.eventLink}
+            to="/organizations/$organizationId"
+            params={{ organizationId: organization.id }}
+            search={{ event: event.id }}
+            resetScroll={false}
+          >
+            <ListingName name={event.name} />
+            {finished && <span className="sr">{text.finished}</span>}
+          </Link>
         </h4>
         <Link
           className={styles.organizationLink}

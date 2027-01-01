@@ -30,6 +30,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   padding: var(--nu-component-card-padding);
   background: var(--nu-semantic-color-surface);
@@ -99,7 +100,6 @@
 }
 
 .card[data-finished] {
-  position: relative;
   background: var(--nu-semantic-color-field);
   color: var(--nu-semantic-color-muted);
 }
@@ -110,7 +110,21 @@
   text-decoration: line-through;
 }
 
+.eventLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.eventLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--nu-component-card-radius);
+}
+
 .organizationLink {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
