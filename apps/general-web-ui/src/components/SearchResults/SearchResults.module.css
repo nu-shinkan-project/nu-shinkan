@@ -64,6 +64,16 @@
     gap: var(--nu-semantic-space-inline);
   }
 
+  .date {
+    flex-basis: 3.5em;
+    line-height: var(--nu-semantic-type-title-line-height);
+  }
+
+  .card p {
+    -webkit-line-clamp: 2;
+    font-size: var(--nu-semantic-type-support-font-size);
+  }
+
   .card h4 {
     font-size: var(--nu-semantic-type-body-font-size);
   }
