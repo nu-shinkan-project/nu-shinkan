@@ -1,8 +1,11 @@
 envs:
   staging:
     SELF: https://org-auth-staging.nushinkan2.workers.dev
+    # TODO: メール送信サービスが決まるまでは送信しない(認証コードをログに出さないため)
+    VERIFICATION_MAILER: none
   release:
     SELF: https://org-auth-release.nushinkan2.workers.dev
+    VERIFICATION_MAILER: none
 connections:
   bindings: {}
   urls:
