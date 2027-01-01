@@ -8,11 +8,13 @@ export function EventDetails({
   organizationName,
   titleId,
   onClose,
+  onViewOrganization,
 }: {
   event: NonNullable<Entry["event"]>;
   organizationName: string;
   titleId: string;
   onClose: () => void;
+  onViewOrganization?: () => void;
 }) {
   const labels = text.eventDetails;
 
@@ -68,6 +70,15 @@ export function EventDetails({
         <h3>{labels.participation}</h3>
         <p>{labels.registration({ requirement: text.unpublished })}</p>
       </section>
+      {onViewOrganization && (
+        <button
+          type="button"
+          className={styles.viewOrganization}
+          onClick={onViewOrganization}
+        >
+          {labels.viewOrganization}
+        </button>
+      )}
     </article>
   );
 }

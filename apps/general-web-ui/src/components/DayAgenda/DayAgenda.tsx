@@ -361,7 +361,7 @@ export function DayAgenda({
           const entries = groups.get(date) ?? [];
           return (
             <section key={date} data-day={date} className={styles.day}>
-              <h3>
+              <h3 className="sr">
                 <DateTimeText language={text} usage="dayHeading" date={date} />
                 <small>{agendaText.count({ count: entries.length })}</small>
               </h3>

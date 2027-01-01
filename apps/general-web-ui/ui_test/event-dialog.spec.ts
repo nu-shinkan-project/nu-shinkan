@@ -70,24 +70,36 @@ test("the search card opens its event while the organizer link opens the profile
   await page.goBack();
   await expect(input).toHaveValue("入力途中");
 
-  // Click the description below the separate organizer link.
-  const description = card.getByText("初めての方も気軽にご参加ください。");
-  await description.scrollIntoViewIfNeeded();
-  const box = (await description.boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // Click the blank part of the organizer row beside the name.
+  await organizer.scrollIntoViewIfNeeded();
+  const nameBox = (await organizer.boundingBox())!;
+  const cardBox = (await card.boundingBox())!;
+  await page.mouse.click(
+    (nameBox.x + nameBox.width + cardBox.x + cardBox.width) / 2,
+    nameBox.y + nameBox.height / 2,
+  );
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/\?event=/);
   const eventUrl = page.url();
+  const openProfile = dialog.getByRole("button", { name: "団体詳細を見る" });
+  await expect(openProfile).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(eventLink).toBeFocused();
+  await expect(eventLink).toBeInViewport();
+  await expect(input).toHaveValue("入力途中");
+
+  await eventLink.press("Enter");
+  await openProfile.click();
   await expect(page).toHaveURL(/\/organizations\/sample-running$/);
   await expect(dialog).toBeHidden();
-  await expect(row).toBeFocused();
-  await expect(row).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.goBack();
   await expect(input).toHaveValue("入力途中");
 
   await page.goto(eventUrl);
   await expect(dialog).toBeVisible();
+  await expect(openProfile).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport();
@@ -99,4 +111,36 @@ test("the search card opens its event while the organizer link opens the profile
     page.getByRole("heading", { name: "私たちについて" }),
   ).toBeVisible();
   await expect(dialog).toBeHidden();
+});
+
+test("the organization only counts and lists finished events when included", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-04-01T11:30:00+09:00"));
+  await page.goto("/organizations/sample-running");
+
+  const section = page.getByRole("region", { name: /掲載イベント/ });
+  const include = section.getByRole("checkbox", {
+    name: "終了済みのイベントも含む",
+  });
+  const headline = section.getByRole("heading", { name: /掲載イベント/ });
+  const past = section.getByRole("button", { name: /練習見学の詳細を開く/ });
+  const active = section.getByRole("button", {
+    name: /ランニング部説明会の詳細を開く/,
+  });
+  const rows = section.getByRole("listitem");
+
+  await expect(include).not.toBeChecked();
+  await expect(active).toBeVisible();
+  await expect(past).toBeHidden();
+  const upcoming = await rows.count();
+  await expect(headline).toContainText(`${upcoming}件`);
+  await include.check();
+  await expect(past).toBeVisible();
+  const all = await rows.count();
+  expect(all).toBeGreaterThan(upcoming);
+  await expect(headline).toContainText(`${all}件`);
+  await include.uncheck();
+  await expect(past).toBeHidden();
+  await expect(headline).toContainText(`${upcoming}件`);
 });

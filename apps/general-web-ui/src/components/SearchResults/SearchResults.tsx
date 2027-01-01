@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { eventCutoff } from "@/schedule";
+import { useState } from "react";
+import { FinishedEventsToggle } from "@/components/FinishedEventsToggle/FinishedEventsToggle";
+import { useFinishedEvents } from "@/components/FinishedEventsToggle/useFinishedEvents";
 import { DayAgenda } from "@/components/DayAgenda/DayAgenda";
 import { OrganizationCard } from "@/components/OrganizationCard/OrganizationCard";
 import styles from "./SearchResults.module.css";
@@ -19,31 +20,9 @@ export function SearchResults({
   onAddTag: (tag: string) => void;
 }) {
   const [includeFinished, setIncludeFinished] = useState(false);
-  const [now, setNow] = useState(Date.now);
-  const finished = new Set<string>();
-  let next = Infinity;
-  for (const { event } of entries) {
-    if (!event) continue;
-    const cutoff = eventCutoff(event);
-    if (cutoff <= now) finished.add(event.id);
-    else next = Math.min(next, cutoff);
-  }
-
-  useEffect(() => {
-    if (!Number.isFinite(next)) return;
-    const refresh = () => setNow(Date.now());
-    // Wake at least daily even when the next event is months away.
-    const timer = window.setTimeout(
-      refresh,
-      Math.min(next - Date.now(), 86400000),
-    );
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [next, now]);
-
+  const finished = useFinishedEvents(
+    entries.flatMap(({ event }) => (event ? [event] : [])),
+  );
   const eligible = includeFinished
     ? entries
     : entries.filter(({ event }) => !event || !finished.has(event.id));
@@ -59,14 +38,10 @@ export function SearchResults({
           })}
         </h2>
         {mode === 0 && (
-          <label className={styles.finishedToggle}>
-            <input
-              type="checkbox"
-              checked={includeFinished}
-              onChange={(e) => setIncludeFinished(e.target.checked)}
-            />
-            {text.includeFinished}
-          </label>
+          <FinishedEventsToggle
+            checked={includeFinished}
+            onChange={setIncludeFinished}
+          />
         )}
       </div>
       {!results.length ? (

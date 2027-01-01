@@ -11,13 +11,16 @@ test("page scrolling pins the strip and the logo returns to search with the sele
   page,
 }) => {
   await openAgenda(page);
+  await expect(page.getByRole("heading", { name: /^イベント / })).toHaveText(
+    /^イベント \(全[1-9]\d*件\)$/,
+  );
   const list = page.getByRole("region", { name: "日別イベント一覧" });
   const strip = page.getByRole("group", { name: /日付を選択/ });
   const second = strip.getByRole("button", { name: /4月2日/ });
-  const heading = list.getByRole("heading", { name: /4月2日/ });
-  await expect(heading).toBeVisible();
+  const day = list.locator('[data-day="2026-04-02"]');
+  await expect(day).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await heading.evaluate((el) =>
+  await day.evaluate((el) =>
     window.scrollBy(0, el.getBoundingClientRect().top),
   );
   await expect(second).toHaveAttribute("aria-pressed", "true");
@@ -57,7 +60,9 @@ test("horizontal scrolling moves the agenda both before and after pinning", asyn
     strip.getByRole("button", { name: /4月4日.*0件/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: /4月4日/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /4月5日/ })).toBeInViewport();
+  await expect(
+    page.locator('[data-day="2026-04-05"]').getByRole("article").first(),
+  ).toBeInViewport();
   await move(-1);
   await expect(
     strip.getByRole("button", { pressed: true }),

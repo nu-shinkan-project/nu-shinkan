@@ -44,7 +44,7 @@ export function OrganizationProfile({
             {Array.from(organization.name)[0]}
           </span>
           <div className={styles.titleText}>
-            <h1>
+            <h1 tabIndex={-1}>
               <ListingName name={organization.name} />
             </h1>
             <p>

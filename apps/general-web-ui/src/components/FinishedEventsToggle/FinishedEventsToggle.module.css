@@ -1,0 +1,14 @@
+.finishedToggle {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: var(--nu-semantic-space-inline);
+  cursor: pointer;
+  font-size: var(--nu-semantic-type-support-font-size);
+}
+.finishedToggle input {
+  margin: 0;
+  width: 1.2em;
+  height: 1.2em;
+  accent-color: var(--nu-component-search-selected);
+}

@@ -79,24 +79,9 @@
     font-size: var(--nu-semantic-type-body-font-size);
   }
 
-  .organizationLink {
+  .organizer {
     --listing-name-size: var(--nu-semantic-type-support-font-size);
   }
-}
-
-.finishedToggle {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-start: auto;
-  gap: var(--nu-semantic-space-inline);
-  cursor: pointer;
-  font-size: var(--nu-semantic-type-support-font-size);
-}
-.finishedToggle input {
-  margin: 0;
-  width: 1.2em;
-  height: 1.2em;
-  accent-color: var(--nu-component-search-selected);
 }
 
 .card[data-finished] {
@@ -123,18 +108,16 @@
   border-radius: var(--nu-component-card-radius);
 }
 
-.organizationLink {
-  position: relative;
+.organizer {
   display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
-  color: var(--nu-semantic-color-accent-text);
   font-weight: var(--nu-semantic-type-title-font-weight);
-  text-decoration: none;
 }
 
-.organizationLink > :last-child {
-  text-decoration: underline;
+.organizationLink {
+  position: relative;
+  color: var(--nu-semantic-color-accent-text);
 }
 
 .organizationInitial {

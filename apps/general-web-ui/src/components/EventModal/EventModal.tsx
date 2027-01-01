@@ -8,11 +8,13 @@ export function EventModal({
   organizationName,
   onBeforeOpen,
   onClose,
+  onViewOrganization,
 }: {
   event: NonNullable<Entry["event"]>;
   organizationName: string;
   onBeforeOpen: () => void;
   onClose: () => void;
+  onViewOrganization?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
@@ -52,6 +54,7 @@ export function EventModal({
         organizationName={organizationName}
         titleId={titleId}
         onClose={() => dialog.current?.close()}
+        onViewOrganization={onViewOrganization}
       />
     </dialog>
   );

@@ -3,7 +3,7 @@
 }
 
 .events h2 {
-  margin: 0 0 var(--nu-semantic-space-inline);
+  margin: 0;
   color: var(--nu-semantic-color-heading);
 }
 
@@ -74,4 +74,30 @@
   border-radius: inherit;
   background: transparent;
   cursor: pointer;
+}
+
+.heading {
+  display: flex;
+  gap: var(--nu-semantic-space-inline);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block-end: var(--nu-semantic-space-inline);
+}
+
+.heading h2 {
+  scroll-margin-block-start: calc(
+    var(--nu-component-compact-header-height) + var(--nu-semantic-space-inline)
+  );
+}
+
+.event[data-finished] {
+  background: var(--nu-semantic-color-field);
+}
+
+.event[data-finished] :is(.date, h3) {
+  color: var(--nu-semantic-color-muted);
+}
+
+.event[data-finished] :is(.date, .time) {
+  text-decoration: line-through;
 }

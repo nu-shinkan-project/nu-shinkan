@@ -1,5 +1,4 @@
-.strip,
-.day h3 {
+.strip {
   display: flex;
   align-items: center;
   gap: var(--nu-semantic-space-inline);
@@ -142,15 +141,13 @@
 }
 .day {
   display: flow-root;
+  position: relative;
+  padding-block-start: var(--nu-semantic-space-inline);
+  border-block-start: var(--nu-semantic-stroke-thin) solid
+    var(--nu-semantic-color-divider);
 }
 .day:last-of-type {
   min-height: calc(100dvh - var(--compact-height) - var(--strip-height));
-}
-.day > h3 {
-  justify-content: space-between;
-  padding: var(--nu-semantic-space-stack) 0;
-  color: var(--nu-semantic-color-heading);
-  border-top: 1px solid var(--nu-semantic-color-divider);
 }
 .day p {
   margin-bottom: var(--nu-semantic-space-gutter);

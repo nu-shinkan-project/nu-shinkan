@@ -30,19 +30,22 @@ export const ja = {
     heading: "掲載イベント",
     count: ({ count }: { count: number }) => `${count}件`,
     empty: "掲載イベントはありません。",
+    noUpcoming: "終了していないイベントはありません。",
     instructions: "イベントを選ぶと、詳細が開きます。",
     open: ({
       date,
       start,
       end,
       name,
+      finished,
     }: {
       date: string;
       start: string;
       end: string | null;
       name: string;
+      finished: boolean;
     }) =>
-      `${dayHeading(date)} ${eventTime({ start, end })} ${name}の詳細を開く`,
+      `${dayHeading(date)} ${eventTime({ start, end })} ${name}の詳細を開く${finished ? "（終了済み）" : ""}`,
   },
   eventDetails: {
     heading: ({ organizationName }: { organizationName: string }) =>
@@ -56,6 +59,7 @@ export const ja = {
     noDescription: "説明は未掲載です。",
     close: "×",
     closeLabel: "イベント詳細を閉じる",
+    viewOrganization: "団体詳細を見る",
   },
   annualActivityCost: ({ cost }: { cost: number }) =>
     `年間活動費 ${approximateYen({ cost })}`,
@@ -177,7 +181,7 @@ export const ja = {
     count: number;
     total: number;
   }) =>
-    `${mode ? "部活・サークル" : "イベント"} (${count === total ? "全件" : count + "/" + total + "件"})`,
+    `${mode ? "部活・サークル" : "イベント"} (${count === total ? `全${total}件` : count + "/" + total + "件"})`,
   agenda: {
     label: "イベント日別一覧",
     strip: "日付を選択（左右にスクロール）",
