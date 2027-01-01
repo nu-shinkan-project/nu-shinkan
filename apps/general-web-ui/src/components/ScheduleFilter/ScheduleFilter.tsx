@@ -46,19 +46,44 @@ export function ScheduleFilter({
     projectTimetable(schedule.ranges),
   );
 
-  function updateRows(next: RangeRow[]) {
+  function updateRows(next: RangeRow[], projection?: typeof projected) {
     const ranges = customRanges(next);
     setRows(next);
-    setProjected(projectTimetable(ranges));
+    setProjected(projection ?? projectTimetable(ranges));
     onChange({ ...schedule, ranges });
   }
 
   function removeRow(id: number) {
     const remaining = rows.filter((row) => row.id !== id);
+    const removedRow = rows.find((row) => row.id === id);
+    const removed = removedRow && resolveTimeRange(removedRow);
+    const projectedRanges = [...projected.periods, ...projected.custom];
+    const sameRange = (a: TimeRange, b: TimeRange) =>
+      a.start === b.start && a.end === b.end;
+
+    // When the rows came from the timetable, preserve the distinction between
+    // explicit slots and retained ranges even if they overlap.
+    const projection =
+      removed?.status === "valid" &&
+      projectedRanges.length === schedule.ranges.length &&
+      projectedRanges.every((range, index) =>
+        sameRange(range, schedule.ranges[index]),
+      )
+        ? {
+            periods: projected.periods.filter(
+              (range) => !sameRange(range, removed.range),
+            ),
+            custom: projected.custom.filter(
+              (range) => !sameRange(range, removed.range),
+            ),
+          }
+        : undefined;
+
     updateRows(
       remaining.length
         ? remaining
         : [{ id: nextId.current++, start: "", end: "" }],
+      projection,
     );
   }
 

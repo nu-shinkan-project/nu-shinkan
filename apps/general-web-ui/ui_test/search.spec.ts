@@ -201,3 +201,31 @@ test("applied schedule chips remove only the selected value", async ({
   await expect(button(page, "1限")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "2限")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("removing an unrelated time chip keeps the explicitly selected overlapping slot", async ({
+  page,
+}) => {
+  const panel = button(page, "日程を指定する");
+  await panel.click();
+  const mode = page.getByRole("switch", { name: "時刻で指定" });
+  await mode.click();
+  await page.getByLabel("終了時間", { exact: true }).fill("11:00");
+  await page.getByLabel("開始時間", { exact: true }).fill("09:00");
+  await mode.click();
+  const overlapping = button(page, "1限");
+  await overlapping.click();
+  await button(page, "3限").click();
+
+  await panel.click();
+  await button(page, "時間帯 3限を解除").click();
+  await panel.click();
+  await expect(overlapping).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "3限")).toHaveAttribute("aria-pressed", "false");
+  const retained = page.getByRole("list", {
+    name: "時間割に当てはまらない適用中の時間帯",
+  });
+  await expect(retained).toHaveText("09:00〜11:00");
+  await overlapping.click();
+  await expect(overlapping).toHaveAttribute("aria-pressed", "false");
+  await expect(retained).toHaveText("09:00〜11:00");
+});
