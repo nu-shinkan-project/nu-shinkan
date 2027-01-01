@@ -40,16 +40,6 @@
   font-size: var(--nu-semantic-type-title-font-size);
 }
 
-.initial {
-  display: grid;
-  place-items: center;
-  flex: 0 0 1.5em;
-  height: 1.5em;
-  line-height: 1;
-  border-radius: var(--nu-semantic-radius-small);
-  background: var(--nu-semantic-color-field);
-}
-
 @media (max-width: 340px) {
   .event {
     column-gap: var(--nu-semantic-space-inline);

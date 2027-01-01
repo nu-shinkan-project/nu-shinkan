@@ -1,6 +1,6 @@
 import { text } from "@/text";
 import styles from "./SearchPanel.module.css";
-import chipStyles from "./SearchChip.module.css";
+import { RemovableChip } from "./RemovableChip";
 
 type Chip = {
   key?: string | number;
@@ -21,12 +21,11 @@ export function FilterChips({ rows }: { rows: Record<string, Chip[]> }) {
       {visibleRows.map(([group, row]) => (
         <li className={styles.chipRow} key={group}>
           {row.map(({ label, value, remove, key }) => (
-            <button
+            <RemovableChip
               key={key ?? `${label}:${value}`}
-              type="button"
-              className={`${chipStyles.chip} ${chipStyles.removable} ${styles.removable}`}
-              aria-label={text.filterSummary.remove({ label, value })}
-              onClick={(click) => {
+              value={value}
+              label={text.filterSummary.remove({ label, value })}
+              onRemove={(click) => {
                 const button = click.currentTarget;
                 const summary = button.closest("ul");
                 const buttons = Array.from(
@@ -42,12 +41,7 @@ export function FilterChips({ rows }: { rows: Record<string, Chip[]> }) {
                 next?.focus({ preventScroll: true });
                 remove();
               }}
-            >
-              <span>{value}</span>
-              <span className={chipStyles.removeMark} aria-hidden="true">
-                ×
-              </span>
-            </button>
+            />
           ))}
         </li>
       ))}

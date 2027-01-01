@@ -1,4 +1,4 @@
-import chipStyles from "@/components/SearchPanel/SearchChip.module.css";
+import { RemovableChip } from "@/components/SearchPanel/RemovableChip";
 import styles from "./KeywordSearch.module.css";
 import { useState } from "react";
 import { text } from "@/text";
@@ -149,38 +149,24 @@ export function KeywordSearch({
       </div>
       <div className={styles.chips} role="group" aria-label={text.selected}>
         {filters.tags.map((tag) => (
-          <button
+          <RemovableChip
             key={tag}
-            type="button"
-            className={`${chipStyles.chip} ${chipStyles.removable}`}
-            aria-label={text.removeTag({ name: tag })}
-            onClick={() =>
+            value={text.tagLabel({ tag })}
+            label={text.removeTag({ name: tag })}
+            onRemove={() =>
               setFilters({
                 ...filters,
                 tags: filters.tags.filter((t) => t !== tag),
               })
             }
-          >
-            <span>{text.tagLabel({ tag })}</span>
-            <span className={chipStyles.removeMark} aria-hidden="true">
-              ×
-            </span>
-          </button>
+          />
         ))}
         {filters.organization && (
-          <button
-            type="button"
-            className={`${chipStyles.chip} ${chipStyles.removable}`}
-            aria-label={text.removeOrganization({
-              name: filters.organization.name,
-            })}
-            onClick={() => setFilters({ ...filters, organization: undefined })}
-          >
-            <span>{filters.organization.name}</span>
-            <span className={chipStyles.removeMark} aria-hidden="true">
-              ×
-            </span>
-          </button>
+          <RemovableChip
+            value={filters.organization.name}
+            label={text.removeOrganization({ name: filters.organization.name })}
+            onRemove={() => setFilters({ ...filters, organization: undefined })}
+          />
         )}
       </div>
     </form>

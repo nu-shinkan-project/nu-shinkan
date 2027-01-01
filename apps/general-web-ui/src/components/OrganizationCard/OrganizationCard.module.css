@@ -89,16 +89,6 @@
   border-radius: inherit;
 }
 
-.initial {
-  display: grid;
-  place-items: center;
-  flex: 0 0 1.5em;
-  height: 1.5em;
-  line-height: 1;
-  border-radius: var(--nu-semantic-radius-small);
-  background: var(--nu-semantic-color-field);
-}
-
 .description,
 .activity {
   overflow: hidden;

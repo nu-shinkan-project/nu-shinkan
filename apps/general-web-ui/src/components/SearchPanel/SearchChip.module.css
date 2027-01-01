@@ -9,10 +9,15 @@
   line-height: var(--nu-semantic-type-body-line-height);
 }
 
-.removable {
+.chip.removable {
   display: inline-flex;
   align-items: center;
   gap: var(--nu-primitive-space-8);
+  min-height: var(--nu-primitive-space-24);
+  padding: var(--nu-primitive-space-4) var(--nu-primitive-space-8);
+  background: var(--nu-component-search-selected);
+  font-size: var(--nu-semantic-type-support-font-size);
+  font-weight: var(--nu-semantic-type-label-font-weight);
 }
 
 .removeMark {

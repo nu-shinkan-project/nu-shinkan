@@ -71,9 +71,6 @@
 .primary {
   border: 0;
   border-radius: var(--nu-component-button-primary-radius);
-}
-
-.primary {
   background: var(--nu-component-search-selected);
   color: var(--nu-component-search-on-selected);
 }

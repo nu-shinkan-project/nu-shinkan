@@ -1,3 +1,4 @@
+import { OrganizationIcon } from "@/components/OrganizationIcon/OrganizationIcon";
 import { ListingName } from "@/components/ListingName/ListingName";
 import { EventDate } from "@/components/EventDate/EventDate";
 import { DateTimeText } from "@/components/DateTimeText/DateTimeText";
@@ -51,9 +52,10 @@ export function ResultCard({
           </Link>
         </h4>
         <div className={styles.organizer}>
-          <span className={styles.organizationInitial} aria-hidden="true">
-            {Array.from(organization.name)[0]}
-          </span>
+          <OrganizationIcon
+            name={organization.name}
+            className={styles.organizationInitial}
+          />
           <ListingName name={organization.name}>
             <Link
               className={styles.organizationLink}

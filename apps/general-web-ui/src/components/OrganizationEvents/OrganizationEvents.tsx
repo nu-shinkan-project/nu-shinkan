@@ -1,3 +1,4 @@
+import { OrganizationIcon } from "@/components/OrganizationIcon/OrganizationIcon";
 import { useRef, useState } from "react";
 import { FinishedEventsToggle } from "@/components/FinishedEventsToggle/FinishedEventsToggle";
 import { useFinishedEvents } from "@/components/FinishedEventsToggle/useFinishedEvents";
@@ -72,9 +73,7 @@ export function OrganizationEvents({
                 <EventDate date={event.date} className={styles.date} />
                 <div className={styles.summary}>
                   <h3>
-                    <span className={styles.initial} aria-hidden="true">
-                      {Array.from(name)[0]}
-                    </span>
+                    <OrganizationIcon name={name} />
                     <ListingName name={event.name} />
                   </h3>
                   <div className={styles.time}>

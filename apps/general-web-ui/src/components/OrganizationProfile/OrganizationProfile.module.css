@@ -35,12 +35,7 @@
 }
 
 .initial {
-  display: grid;
-  place-items: center;
-  flex: 0 0 2.5em;
-  height: 2.5em;
-  border-radius: var(--nu-semantic-radius-small);
-  background: var(--nu-semantic-color-field);
+  --organization-icon-size: 2.5em;
   font-size: var(--nu-semantic-type-title-font-size);
 }
 

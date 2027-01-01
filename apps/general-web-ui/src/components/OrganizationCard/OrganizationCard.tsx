@@ -1,3 +1,4 @@
+import { OrganizationIcon } from "@/components/OrganizationIcon/OrganizationIcon";
 import { ListingName } from "@/components/ListingName/ListingName";
 import { OrganizationHeaderImage } from "@/components/OrganizationHeaderImage/OrganizationHeaderImage";
 import { Link } from "@tanstack/react-router";
@@ -61,9 +62,7 @@ export function OrganizationCard({
               to="/organizations/$organizationId"
               params={{ organizationId: id }}
             >
-              <span className={styles.initial} aria-hidden="true">
-                {Array.from(name)[0]}
-              </span>
+              <OrganizationIcon name={name} />
               <ListingName name={name} />
             </Link>
           </h3>
