@@ -66,6 +66,7 @@ export function DayAgenda({
   const selectedButton = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
   const programmaticY = useRef<number | undefined>(undefined);
+  const initialDate = useRef(selected);
   const needsInitialPosition = useRef(true);
   const anchor = useRef<{ button: Element; left: number } | undefined>(
     undefined,
@@ -93,18 +94,19 @@ export function DayAgenda({
     function resize() {
       const css = getComputedStyle(row);
       const gap = parseFloat(css.columnGap);
+      // Reserve space for the neighboring tiles at the initial position.
+      const peek = parseFloat(css.getPropertyValue("--date-peek"));
+      const leadingSpace = first < initialDate.current ? peek + gap : 0;
+      const available = row.clientWidth - peek - leadingSpace;
       const minWidth = window.matchMedia("(max-width: 680px)").matches
-        ? 44
-        : 64;
-      const count = Math.max(
-        1,
-        Math.floor((row.clientWidth + gap) / (minWidth + gap)),
-      );
+        ? 48
+        : 72;
+      const count = Math.max(1, Math.floor(available / (minWidth + gap)));
       if (!batch.current) {
         setDates(([date]) => range(addDays(date, -count), count * 3));
       }
       batch.current = count;
-      const stride = (row.clientWidth + gap) / count;
+      const stride = available / count;
       row.style.setProperty("--date-width", stride - gap + "px");
       row.style.setProperty(
         "--trailing-space",
@@ -134,7 +136,7 @@ export function DayAgenda({
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", updateToday);
     };
-  }, [range]);
+  }, [first, range]);
 
   function goToday() {
     const date = todayInJapan();
@@ -432,9 +434,15 @@ function isPinned(bar: HTMLElement) {
 function revealDate(row: HTMLElement, button: Element, alignLeft = false) {
   const viewport = row.getBoundingClientRect();
   const target = button.getBoundingClientRect();
+  const css = getComputedStyle(row);
+  const peek = parseFloat(css.getPropertyValue("--date-peek"));
+  const gap = parseFloat(css.columnGap);
   if (alignLeft || target.left < viewport.left - 1) {
-    row.scrollLeft += target.left - viewport.left;
+    const inset = button.previousElementSibling ? peek + gap : 0;
+    row.scrollLeft += target.left - viewport.left - inset;
   } else if (target.right > viewport.right + 1) {
-    row.scrollLeft += target.right - viewport.right;
+    const inset =
+      button.nextElementSibling instanceof HTMLButtonElement ? peek + gap : 0;
+    row.scrollLeft += target.right - viewport.right + inset;
   }
 }
