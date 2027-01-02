@@ -1,10 +1,13 @@
 envs:
   staging:
     SELF: https://org-web-ui-staging.nushinkan2.workers.dev
+    VITE_ORG_AUTH: https://org-auth-staging.nushinkan2.workers.dev/
   release:
     SELF: https://org-web-ui-release.nushinkan2.workers.dev
+    VITE_ORG_AUTH: https://org-auth-release.nushinkan2.workers.dev/
 connections:
   bindings: {}
   urls:
     SELF: "@repo/org-web-ui"
+    VITE_ORG_AUTH: "@repo/org-auth"
 reviewEntry: true

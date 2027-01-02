@@ -148,4 +148,60 @@ describe("canVerify", () => {
     const verifying = signupReducer(sent, { type: "verify-start" });
     expect(canVerify(verifying, "123456")).toBe(false);
   });
+
+  it("does not verify again after a success", () => {
+    const state = run(
+      { type: "send-success", at: 0 },
+      { type: "verify-start" },
+      { type: "verify-success" },
+    );
+    expect(canVerify(state, "123456")).toBe(false);
+  });
+});
+
+describe("verify result display", () => {
+  it("never shows success and failure at the same time", () => {
+    const state = run(
+      { type: "send-success", at: 0 },
+      { type: "verify-success" },
+      { type: "verify-failure", reason: "expired" },
+    );
+    expect(state.verifyError).toBe("expired");
+    expect(state.verified).toBe(false);
+  });
+});
+
+describe("cooldown reported by the server", () => {
+  const at = 1_000_000;
+
+  it("disables sending for the seconds the server asked", () => {
+    const state = run(
+      { type: "send-start" },
+      { type: "send-cooldown", at, retryAfterSeconds: 42 },
+    );
+    expect(state.pending).toBeUndefined();
+    expect(cooldownSeconds(state, at)).toBe(42);
+    expect(canSend(state, at + 42_000 - 1)).toBe(false);
+    expect(canSend(state, at + 42_000)).toBe(true);
+  });
+
+  it("lets the user verify the code that was already sent", () => {
+    const state = run({ type: "send-cooldown", at, retryAfterSeconds: 30 });
+    expect(canVerify(state, "123456")).toBe(true);
+  });
+
+  it("shows a first-send cooldown under the email field", () => {
+    const state = run({ type: "send-cooldown", at, retryAfterSeconds: 30 });
+    expect(state.emailError).toBe("cooldown");
+    expect(state.resendError).toBeUndefined();
+  });
+
+  it("shows a resend cooldown under the resend button", () => {
+    const state = run(
+      { type: "send-success", at: 0 },
+      { type: "send-cooldown", at, retryAfterSeconds: 30 },
+    );
+    expect(state.resendError).toBe("cooldown");
+    expect(state.emailError).toBeUndefined();
+  });
 });
