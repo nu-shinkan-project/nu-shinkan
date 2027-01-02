@@ -7,10 +7,21 @@
   //   "nodejs_compat"
   // ],
   "vars": {
-    "SELF": "http://localhost:6173"
+    "SELF": "http://localhost:6173",
+    // 認証コードのメールの送信方法。"console" は送らずにログへ出す(ローカル専用)
+    "VERIFICATION_MAILER": "console",
+    // 組織ユーザWebUI(org-web-ui)のベースURL。このオリジンからの呼び出しだけを CORS で許可する
+    "ORG_WEB_UI": "http://localhost:5175/",
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "org-events",
+      //"migrations_dir": "migrations",
+    },
+  ],
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1
-  }
+    "head_sampling_rate": 1,
+  },
 }
