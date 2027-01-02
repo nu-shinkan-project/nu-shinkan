@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "org-events",
-      "migrations_dir": "migrations",
+      //"migrations_dir": "migrations",
     },
   ],
   "observability": {
