@@ -5,6 +5,8 @@ const sendErrors: Record<SendError, string> = {
     "このメールアドレスには送信できません。入力内容を確認してください。",
   "send-failed":
     "認証コードを送信できませんでした。時間をおいてもう一度お試しください。",
+  cooldown:
+    "認証コードは送信済みです。届いたコードを入力するか、しばらく待ってから再送してください。",
 };
 
 export const ja = {
@@ -32,13 +34,8 @@ export const ja = {
       "wrong-code": "認証コードが正しくありません。",
       expired:
         "認証コードの有効期限が切れています。認証コードを再送してください。",
+      "verify-failed":
+        "認証コードを確認できませんでした。時間をおいてもう一度お試しください。",
     } satisfies Record<VerifyError, string>,
-  },
-  // TODO: 仮APIの開発用パネルの文言。パネルを削除するときに一緒に削除する
-  mock: {
-    title: "仮APIの結果（開発用）",
-    send: "送信・再送",
-    verify: "確認",
-    ok: "成功",
   },
 };

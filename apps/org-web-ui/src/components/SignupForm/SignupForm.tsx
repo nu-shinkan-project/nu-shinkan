@@ -9,11 +9,11 @@ import {
   isValidEmail,
   signupReducer,
 } from "@/signup";
-// TODO: sendCode / verifyCode は仮API。実際のAPIに置き換える
 import { sendCode, verifyCode } from "@/signupApi";
 
 const t = ja.signup;
 
+/** アカウント登録画面の、メールアドレスの認証フォーム(認証コードの送信・再送・確認) */
 export function SignupForm() {
   const [state, dispatch] = useReducer(signupReducer, initialSignupState);
   const [email, setEmail] = useState("");
@@ -29,6 +29,7 @@ export function SignupForm() {
     return () => clearInterval(id);
   }, [coolingDown]);
 
+  /** メールアドレスを確かめてから認証コードを送り、結果を状態に反映する */
   async function send() {
     if (!isValidEmail(email)) {
       dispatch({ type: "format-error" });
@@ -36,18 +37,27 @@ export function SignupForm() {
     }
     dispatch({ type: "send-start" });
     const result = await sendCode(email.trim());
+    const at = Date.now();
     if (result.ok) {
-      const at = Date.now();
       setNow(at);
       dispatch({ type: "send-success", at });
+    } else if (result.reason === "cooldown") {
+      setNow(at);
+      dispatch({
+        type: "send-cooldown",
+        at,
+        retryAfterSeconds: result.retryAfterSeconds,
+      });
     } else {
       dispatch({ type: "send-failure", reason: result.reason });
     }
   }
 
+  /** 入力された認証コードの確認を依頼し、結果を状態に反映する */
   async function verify() {
     dispatch({ type: "verify-start" });
     const result = await verifyCode(email.trim(), code.trim());
+    // TODO: 確認に成功したら、ログイン方法選択画面へ遷移する(画面と、API が返す登録手続き用のトークンが未実装)
     dispatch(
       result.ok
         ? { type: "verify-success" }
@@ -111,7 +121,7 @@ export function SignupForm() {
           {state.resendError && t.resendErrors[state.resendError]}
         </p>
         <p className={styles.success} role="status">
-          {sent && !state.resendError && t.sent}
+          {sent && !state.resendError && !state.emailError && t.sent}
         </p>
       </form>
 
