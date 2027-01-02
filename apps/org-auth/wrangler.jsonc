@@ -14,7 +14,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "org-auth",
+      "database_name": "org-events",
       "migrations_dir": "migrations",
     },
   ],
