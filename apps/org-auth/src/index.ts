@@ -1,9 +1,13 @@
 import { Hono } from "hono";
+import { webUiCors } from "./cors";
 import { D1CodeStore } from "./d1CodeStore";
 import { createMailer } from "./mailer";
 import { sendVerificationCode, verifyVerificationCode } from "./verification";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>();
+
+// 画面(org-web-ui)は別のオリジンから呼ぶため、そのオリジンだけを許可する
+app.use("/signup/*", webUiCors());
 
 app.get("/", (c) => {
   return c.text(`Hello Hono! this is ${c.env.SELF}`);
